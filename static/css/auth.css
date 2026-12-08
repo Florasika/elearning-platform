@@ -1,0 +1,68 @@
+/* Connexion, inscription, mot de passe : même thème « cahier à petits carreaux » que l'accueil.
+   Aucun style en ligne dans le HTML (la politique de sécurité les bloquerait). */
+
+main.auth {
+  --paper: #fbfcff; --grid: #dde4f7; --grid-dark: #aab6dc; --ink: #101a3d; --muted: #47547c;
+  --pen: #2346d6; --marker: #ffe14d; --danger: #b3261e;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+
+  max-width: none; margin: 0; padding: clamp(32px, 6vw, 72px) 20px;
+  min-height: 70vh; color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.auth .msg { width: min(920px, 100%); margin: 0 auto 16px; }
+.auth-wrap { width: min(920px, 100%); margin-inline: auto; display: grid; gap: 40px 56px; align-items: start;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+
+.auth-card {
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; padding: clamp(24px, 4vw, 40px);
+  box-shadow: 8px 8px 0 var(--ink); animation: settle .5s cubic-bezier(.2, .9, .3, 1.2) backwards;
+}
+.auth-card h1 { font: 700 clamp(1.7rem, 3.5vw, 2.2rem)/1.15 var(--serif); margin: 0 0 8px; letter-spacing: -.01em; }
+.auth-lead { color: var(--muted); margin: 0 0 24px; }
+
+.auth-form { display: grid; gap: 18px; }
+.field label { display: block; font-weight: 700; margin-bottom: 6px; }
+.auth-form input[type="text"], .auth-form input[type="password"], .auth-form input[type="email"] {
+  width: 100%; padding: 12px 14px; font: inherit; color: var(--ink); background: #fff;
+  border: 2px solid var(--ink); border-radius: 6px; box-shadow: 2px 2px 0 var(--grid-dark);
+}
+.auth-form input:focus { outline: 3px solid var(--pen); outline-offset: 2px; background: #fff; }
+.field.has-error input { border-color: var(--danger); }
+.field-error { margin: 6px 0 0; color: var(--danger); font-weight: 600; font-size: .95rem; }
+.field-help { margin-top: 6px; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.field-help ul { margin: 0; padding-left: 18px; }
+.auth-error { padding: 12px 14px; background: #fde7e5; border: 2px solid var(--danger); border-radius: 6px; color: var(--danger); font-weight: 600; }
+
+.auth-submit {
+  display: inline-block; padding: 13px 22px; border: 2px solid var(--ink); border-radius: 6px; cursor: pointer;
+  background: var(--pen); color: #fff; font-family: inherit; font-weight: 700; font-size: 1rem; line-height: 1.2; text-decoration: none; text-align: center;
+  box-shadow: 3px 3px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.auth-submit:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.auth-submit:focus-visible, .auth a:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.auth-alt { margin: 22px 0 0; color: var(--muted); }
+.auth-alt a { color: var(--pen); font-weight: 700; }
+
+.auth-side { padding-top: 8px; transform: rotate(1deg); animation: settle .5s .12s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.auth-side h2 { font: italic 700 1.4rem/1.2 var(--serif); margin: 0 0 14px; background: linear-gradient(transparent 60%, var(--marker) 60%); display: inline; }
+.auth-side ul { list-style: none; margin: 18px 0 0; padding: 0; }
+.auth-side li { padding: 10px 0 10px 34px; position: relative; border-bottom: 2px dotted var(--grid-dark); }
+.auth-side li::before { content: ""; position: absolute; left: 6px; top: 15px; width: 9px; height: 15px;
+  border: solid var(--pen); border-width: 0 3px 3px 0; transform: rotate(40deg); }
+
+@keyframes settle { from { opacity: 0; transform: translateY(16px) rotate(-1deg); } }
+
+@media (max-width: 760px) {
+  .auth-wrap { grid-template-columns: 1fr; }
+  .auth-card { box-shadow: 5px 5px 0 var(--ink); }
+  .auth-side { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-card, .auth-side { animation: none; }
+  .auth-submit { transition: none; }
+}

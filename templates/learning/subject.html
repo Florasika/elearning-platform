@@ -1,0 +1,63 @@
+{% extends "page_base.html" %}
+{% load learning_tags %}
+{% block title %}{{ subject.name }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p class="crumb"><a href="{% url 'home' %}#sujets">Sujets</a> / {{ subject.name }}</p>
+
+  <header class="hero-card g-{{ subject|group }}">
+    <span class="badge" aria-hidden="true">{{ subject|badge }}</span>
+    <div>
+      <h1>{{ subject.name }}</h1>
+      <p class="lead">{{ subject.description }}</p>
+      <p class="facts-line">{{ courses|length }} cours · {{ free_count }} gratuits · le reste se débloque en payant</p>
+    </div>
+  </header>
+
+  <h2>Les cours</h2>
+  <ol class="rows">
+    {% for item in courses %}
+      {% with c=item.course %}
+      <li class="crow {% if not item.ok %}is-locked{% endif %}">
+        <a href="{{ c.get_absolute_url }}">
+          <span class="num">{{ c.number }}</span>
+          <span class="crow-body">
+            <span class="crow-title">{{ c.title }}</span>
+            {% if c.summary %}<span class="crow-sum">{{ c.summary }}</span>{% endif %}
+            <span class="crow-meta">{{ c.n_lessons }} leçons, {{ c.n_projects }} mini-projets
+              {% if item.ok and user.is_authenticated and c.n_lessons %}· {{ item.done }}/{{ c.n_lessons }} leçons faites{% endif %}</span>
+          </span>
+          {% if c.is_free %}<span class="stamp">Gratuit</span>
+          {% elif item.ok %}<span class="stamp ok">Débloqué</span>
+          {% else %}<span class="stamp lock">{{ c.price_xof }} FCFA</span>{% endif %}
+        </a>
+      </li>
+      {% endwith %}
+    {% empty %}<li class="empty">Les cours arrivent bientôt.</li>{% endfor %}
+  </ol>
+
+  <h2>Cohortes avec suivi</h2>
+  {% for c in cohorts %}
+    <div class="panel cohort">
+      <div>
+        <strong>{{ c.name }}</strong>
+        {% if c.start_date %}<span class="muted"> · début le {{ c.start_date|date:"j F Y" }}</span>{% endif %}
+        <p class="seat-line {% if c.is_full %}full{% endif %}">
+          {% if c.is_full %}Complet{% else %}{{ c.seats_left }} place{{ c.seats_left|pluralize }} sur {{ c.capacity }}{% endif %}
+        </p>
+      </div>
+      {% if c.pk in enrolled %}
+        <span class="stamp ok">Tu es inscrit(e)</span>
+      {% elif not c.is_full %}
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'enroll' c.pk %}">{% csrf_token %}<button class="cta">S'inscrire</button></form>
+        {% else %}
+          <a class="cta" href="{% url 'login' %}?next={{ request.path }}">Connecte-toi pour t'inscrire</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">Aucune cohorte ouverte pour le moment. Tu peux suivre les cours en autonomie.</p>
+  {% endfor %}
+</div>
+{% endblock %}

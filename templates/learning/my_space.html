@@ -1,0 +1,59 @@
+{% extends "page_base.html" %}
+{% load learning_tags %}
+{% block title %}Mon espace{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Mon espace</h1>
+
+  {% if resume %}
+    <section class="resume g-{{ resume.course.subject|group }}">
+      <p class="muted">Reprendre là où tu t'es arrêté</p>
+      <p class="resume-title">{{ resume.course.subject.name }}, cours {{ resume.course.number }} : {{ resume.title }}</p>
+      <a class="cta" href="{{ resume.get_absolute_url }}">Continuer la leçon</a>
+    </section>
+  {% elif not started %}
+    <section class="resume">
+      <p class="resume-title">Tu n'as pas encore terminé de leçon.</p>
+      <p class="cta-row"><a class="cta" href="{% url 'roadmap' %}">Choisir un parcours</a></p>
+    </section>
+  {% endif %}
+
+  {% if started %}
+    <h2>Mes sujets</h2>
+    <ol class="path">
+      {% for st in started %}
+        <li class="g-{{ st.group }} {% if st.done >= st.total %}is-done{% else %}is-started{% endif %}">
+          <a href="{{ st.subject.get_absolute_url }}">
+            <span class="badge" aria-hidden="true">{{ st.badge }}</span>
+            <span class="path-body">
+              <span class="crow-title">{{ st.subject.name }}</span>
+              <span class="crow-meta">{{ st.done }}/{{ st.total }} leçons</span>
+              <progress max="{{ st.total }}" value="{{ st.done }}">{{ st.done }} / {{ st.total }}</progress>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  <h2>Mes projets</h2>
+  {% if waiting %}
+    <p class="banner wait">{{ waiting|length }} projet{{ waiting|length|pluralize }} en attente de relecture par le formateur.</p>
+    <ul class="plain-list">{% for s in waiting %}<li><a href="{{ s.project.get_absolute_url }}">{{ s.project.title }}</a> <span class="muted">({{ s.project.course.subject.name }})</span></li>{% endfor %}</ul>
+  {% endif %}
+  {% if passed %}
+    <ul class="plain-list">{% for s in passed %}<li><span class="tickmark" aria-hidden="true">✓</span> <a href="{{ s.project.get_absolute_url }}">{{ s.project.title }}</a> <span class="muted">({{ s.project.course.subject.name }}, cours {{ s.project.course.number }})</span></li>{% endfor %}</ul>
+  {% elif not waiting %}
+    <p class="muted">Aucun projet validé pour l'instant. Tu les trouveras en bas de chaque cours.</p>
+  {% endif %}
+
+  {% if cohorts %}
+    <h2>Mes cohortes</h2>
+    <ul class="plain-list">{% for e in cohorts %}<li>{{ e.cohort.name }} <span class="muted">({{ e.cohort.subject.name }})</span></li>{% endfor %}</ul>
+  {% endif %}
+  {% if unlocked %}
+    <h2>Cours débloqués</h2>
+    <ul class="plain-list">{% for u in unlocked %}<li><a href="{{ u.course.get_absolute_url }}">{{ u.course.subject.name }}, cours {{ u.course.number }} : {{ u.course.title }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "page_base.html" %}
+{% block title %}Cours payant{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p class="crumb"><a href="{{ course.subject.get_absolute_url }}">{{ course.subject.name }}</a> / Cours {{ course.number }}</p>
+  <section class="panel pay">
+    <h1 class="plain">Ce cours est payant</h1>
+    <p class="lead">Cours {{ course.number }} : {{ course.title }} ({{ course.subject.name }})</p>
+    {% if can_pay %}
+      <p class="price">{{ price }} <small>FCFA</small></p>
+      <p class="muted">Paiement par Mobile Money (T-Money, Moov Money). Le cours s'ouvre dès que le paiement est confirmé.</p>
+      <form method="post" action="{% url 'checkout' course.subject.slug course.number %}">{% csrf_token %}
+        <button class="cta">Payer et débloquer</button>
+      </form>
+    {% else %}
+      <p>{{ contact }}</p>
+      {% if discord %}<p><a class="cta" href="{{ discord }}">Rejoindre le Discord</a></p>{% endif %}
+    {% endif %}
+  </section>
+  <p><a class="navlink" href="{{ course.subject.get_absolute_url }}">← Retour au sujet</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "auth_base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block heading %}Content de te revoir{% endblock %}
+{% block lead %}Connecte-toi pour reprendre ton cours là où tu l'as laissé.{% endblock %}
+{% block card %}
+<form method="post" class="auth-form" novalidate>{% csrf_token %}
+  {% include "registration/_fields.html" %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="auth-submit">Se connecter</button>
+</form>
+<p class="auth-alt">Pas encore de compte ? <a href="{% url 'signup' %}">Crée-le, c'est gratuit</a></p>
+{% endblock %}

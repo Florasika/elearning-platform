@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block main_class %}auth{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="auth-card">
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p class="auth-lead">{% block lead %}{% endblock %}</p>
+    {% block card %}{% endblock %}
+  </section>
+  <aside class="auth-side" aria-label="Ce que tu trouves sur le site">
+    {% block side %}
+      <h2>Ce qui t'attend</h2>
+      <ul>
+        <li>Deux cours gratuits dans chaque sujet</li>
+        <li>Un quiz corrigé à la fin de chaque cours</li>
+        <li>Des groupes de 15 personnes maximum</li>
+        <li>Une communauté sur Discord</li>
+      </ul>
+    {% endblock %}
+  </aside>
+</div>
+{% endblock %}

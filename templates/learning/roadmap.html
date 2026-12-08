@@ -1,0 +1,31 @@
+{% extends "page_base.html" %}
+{% load learning_tags %}
+{% block title %}Parcours{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Les parcours</h1>
+  <p class="lead">Un parcours, c'est un ordre conseillé pour apprendre un métier. Tu peux le suivre de haut en bas ou piocher un sujet qui t'intéresse.</p>
+
+  {% for t in tracks %}
+    <section class="track" id="{{ t.key }}">
+      <h2>{{ t.title }}</h2>
+      <p class="muted">{{ t.goal }}{% if user.is_authenticated and t.steps %} {{ t.finished }} sujet{{ t.finished|pluralize }} terminé{{ t.finished|pluralize }} sur {{ t.steps|length }}.{% endif %}</p>
+      <ol class="path">
+        {% for st in t.steps %}
+          <li class="g-{{ st.group }} {% if st.total and st.done >= st.total %}is-done{% elif st.done %}is-started{% endif %}">
+            <a href="{{ st.subject.get_absolute_url }}">
+              <span class="badge" aria-hidden="true">{{ st.badge }}</span>
+              <span class="path-body">
+                <span class="crow-title">{{ st.subject.name }}</span>
+                {% if st.total %}<span class="crow-meta">{{ st.done }}/{{ st.total }} leçons</span>
+                  <progress max="{{ st.total }}" value="{{ st.done }}">{{ st.done }} / {{ st.total }}</progress>
+                {% else %}<span class="crow-meta">Bientôt</span>{% endif %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

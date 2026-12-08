@@ -1,0 +1,64 @@
+{% extends "page_base.html" %}
+{% load static learning_tags %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block content %}
+<div class="wrap lesson-layout">
+  <div class="lesson-main">
+    <p class="crumb"><a href="{% url 'roadmap' %}">Parcours</a> / <a href="{{ course.subject.get_absolute_url }}">{{ course.subject.name }}</a> / <a href="{{ course.get_absolute_url }}">Cours {{ course.number }}</a></p>
+
+    <header class="lesson-head">
+      <h1 class="plain">{{ lesson.title }}</h1>
+      <ul class="facts">
+        <li>{{ lesson.minutes }} min de lecture</li>
+        <li class="level {{ lesson.level }}">{{ lesson.get_level_display }}</li>
+        {% if objectives %}<li>{{ objectives|length }} objectif{{ objectives|length|pluralize }}</li>{% endif %}
+        <li class="status {% if is_done %}done{% endif %}">{% if is_done %}Terminée{% else %}Pas encore terminée{% endif %}</li>
+      </ul>
+      {% if objectives %}
+        <div class="goals">
+          <p class="goals-title">À la fin de cette leçon, tu sauras :</p>
+          <ul>{% for o in objectives %}<li>{{ o }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+    </header>
+
+    {% if lesson.embed_url %}
+      <div class="video"><iframe src="{{ lesson.embed_url }}" title="{{ lesson.title }}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    {% endif %}
+    <article class="prose">{{ lesson.body|markdown }}</article>
+
+    <section class="finish">
+      <h2 class="plain">Tu as terminé cette leçon ?</h2>
+      {% if is_done %}
+        <p class="muted">Elle est déjà marquée comme terminée.</p>
+        <p class="cta-row">
+          {% if next %}<a class="cta" href="{{ next.get_absolute_url }}">Leçon suivante : {{ next.title }}</a>
+          {% else %}<a class="cta" href="{{ course.get_absolute_url }}">Retour au cours</a>{% endif %}
+        </p>
+      {% else %}
+        <form method="post">{% csrf_token %}<button class="cta">Marquer comme terminée</button></form>
+        {% if next %}<p class="muted">La leçon suivante : {{ next.title }}.</p>{% endif %}
+      {% endif %}
+      {% if prev %}<p><a class="navlink" href="{{ prev.get_absolute_url }}">← {{ prev.title }}</a></p>{% endif %}
+    </section>
+  </div>
+
+  <aside class="lesson-side" aria-label="Leçons du cours">
+    <p class="side-title">{{ course.subject.name }}, cours {{ course.number }}</p>
+    <p class="side-sub">{{ course.title }}</p>
+    <progress max="{{ total }}" value="{{ done_count }}">{{ done_count }} / {{ total }}</progress>
+    <ol class="side-list">
+      {% for m in menu %}
+        <li class="{% if m.current %}current{% endif %} {% if m.done %}done{% endif %}">
+          <a href="{{ m.lesson.get_absolute_url }}"{% if m.current %} aria-current="page"{% endif %}>
+            <span class="tick" aria-hidden="true">{% if m.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+            <span>{{ m.lesson.title }}<small>{{ m.lesson.minutes }} min</small></span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+    <p class="side-links"><a href="{{ course.get_absolute_url }}">Voir le cours et les projets</a></p>
+  </aside>
+</div>
+<script src="{% static 'js/lesson.js' %}" defer></script>
+{% endblock %}

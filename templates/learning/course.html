@@ -1,0 +1,71 @@
+{% extends "page_base.html" %}
+{% load learning_tags %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p class="crumb"><a href="{% url 'home' %}#sujets">Sujets</a> / <a href="{{ course.subject.get_absolute_url }}">{{ course.subject.name }}</a> / Cours {{ course.number }}</p>
+
+  <header class="hero-card g-{{ course.subject|group }}">
+    <span class="badge" aria-hidden="true">{{ course.number }}</span>
+    <div>
+      <h1>{{ course.title }}</h1>
+      {% if course.summary %}<p class="lead">{{ course.summary }}</p>{% endif %}
+      <p class="progress-line">
+        <progress max="{{ lessons|length }}" value="{{ done|length }}">{{ done|length }} sur {{ lessons|length }}</progress>
+        <span>{{ done|length }} / {{ lessons|length }} leçons faites</span>
+      </p>
+    </div>
+  </header>
+
+  <h2>Leçons</h2>
+  <ol class="rows">
+    {% for l in lessons %}
+      <li class="crow {% if l.pk in done %}is-done{% endif %}">
+        <a href="{{ l.get_absolute_url }}">
+          <span class="num">{% if l.pk in done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+          <span class="crow-body"><span class="crow-title">{{ l.title }}</span></span>
+          {% if l.pk in done %}<span class="stamp ok">Fait</span>{% endif %}
+        </a>
+      </li>
+    {% empty %}<li class="empty">Les leçons arrivent bientôt.</li>{% endfor %}
+  </ol>
+
+  <h2>Mini-projets <span class="count">{{ projects_passed }} / {{ projects|length }} validés</span></h2>
+  <p class="muted">Tu déposes ton notebook, il est corrigé tout de suite. Quand il est validé, le projet suivant s'ouvre.</p>
+  <ol class="rows">
+    {% for st in projects %}
+      <li class="crow state-{{ st.state }}">
+        {% if st.state == "locked" %}
+          <div class="row-static">
+            <span class="num">{{ forloop.counter }}</span>
+            <span class="crow-body"><span class="crow-title">{{ st.project.title }}</span>
+              <span class="crow-meta">Valide le projet précédent pour l'ouvrir</span></span>
+            <span class="stamp lock">Verrouillé</span>
+          </div>
+        {% else %}
+          <a href="{{ st.project.get_absolute_url }}">
+            <span class="num">{% if st.state == "passed" %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+            <span class="crow-body"><span class="crow-title">{{ st.project.title }}</span>
+              <span class="crow-meta">{% if st.project.is_auto %}Correction automatique{% else %}Relu par le formateur{% endif %}</span></span>
+            {% if st.state == "passed" %}<span class="stamp ok">Validé</span>
+            {% elif st.state == "pending" %}<span class="stamp wait">En relecture</span>
+            {% elif st.state == "failed" %}<span class="stamp lock">À revoir</span>
+            {% else %}<span class="stamp">À faire</span>{% endif %}
+          </a>
+        {% endif %}
+      </li>
+    {% empty %}<li class="empty">Les mini-projets arrivent bientôt.</li>{% endfor %}
+  </ol>
+
+  <h2>Quiz</h2>
+  {% if has_quiz %}
+    <div class="panel cohort">
+      <div>
+        <strong>Vérifie ce que tu as retenu</strong>
+        {% if last_attempt %}<p class="muted">Dernier score : {{ last_attempt.score }} / {{ last_attempt.total }}</p>{% endif %}
+      </div>
+      <a class="cta" href="{% url 'quiz' course.subject.slug course.number %}">{% if last_attempt %}Refaire le quiz{% else %}Passer le quiz{% endif %}</a>
+    </div>
+  {% else %}<p class="muted">Le quiz arrive bientôt.</p>{% endif %}
+</div>
+{% endblock %}

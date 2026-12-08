@@ -1,0 +1,20 @@
+{% extends "page_base.html" %}
+{% block title %}Résultat du quiz{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p class="crumb"><a href="{{ course.subject.get_absolute_url }}">{{ course.subject.name }}</a> / <a href="{{ course.get_absolute_url }}">Cours {{ course.number }}</a> / Résultat</p>
+  <div class="score-card {% if score == total %}perfect{% endif %}">
+    <span class="score">{{ score }}<small> / {{ total }}</small></span>
+    <p>{% if score == total %}Sans faute, bravo !{% elif score >= total|add:"-1" %}Presque parfait.{% else %}Relis les corrections, puis retente.{% endif %}</p>
+  </div>
+  {% for r in results %}
+    <div class="result {% if r.ok %}ok{% else %}ko{% endif %}">
+      <p><strong>{{ r.question.text }}</strong> <span class="stamp {% if r.ok %}ok{% else %}lock{% endif %}">{% if r.ok %}Juste{% else %}Faux{% endif %}</span></p>
+      {% if not r.ok %}<p>Bonne réponse : {% for c in r.correct %}{{ c.text }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      {% if r.question.explanation %}<p class="muted">{{ r.question.explanation }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  <p class="cta-row"><a class="cta" href="{{ course.get_absolute_url }}">Retour au cours</a>
+     <a class="cta ghost" href="{% url 'quiz' course.subject.slug course.number %}">Refaire le quiz</a></p>
+</div>
+{% endblock %}

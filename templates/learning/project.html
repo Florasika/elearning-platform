@@ -1,0 +1,50 @@
+{% extends "page_base.html" %}
+{% load learning_tags %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p class="crumb"><a href="{{ course.subject.get_absolute_url }}">{{ course.subject.name }}</a> / <a href="{{ course.get_absolute_url }}">Cours {{ course.number }}</a> / Mini-projet</p>
+  <h1 class="plain">{{ project.title }}</h1>
+
+  {% if state == "passed" %}<p class="banner ok">Projet validé.</p>
+  {% elif state == "pending" %}<p class="banner wait">Ton rendu attend la relecture du formateur.</p>
+  {% elif state == "failed" %}<p class="banner ko">Ton dernier rendu n'est pas encore bon. Corrige les points ci-dessous et renvoie-le.</p>{% endif %}
+
+  <article class="prose">{{ project.brief|markdown }}</article>
+  {% if project.dataset_url %}<p><a class="cta ghost" href="{{ project.dataset_url }}" download>Télécharger les données</a></p>{% endif %}
+
+  {% if latest and latest.feedback %}
+    <section class="panel">
+      <h2 class="plain">Vérifications du dernier rendu</h2>
+      <ul class="checklist">
+        {% for f in latest.feedback %}
+          <li class="{% if f.ok %}ok{% else %}ko{% endif %}"><span class="mark" aria-hidden="true">{% if f.ok %}✓{% else %}✗{% endif %}</span>
+            <span>{{ f.label }}{% if not f.ok and f.hint %}<small class="hint">{{ f.hint }}</small>{% endif %}</span>
+            <span class="sr">{% if f.ok %}réussi{% else %}à corriger{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if state != "passed" %}
+    <section class="panel">
+      <h2 class="plain">Dépose ton travail</h2>
+      <form method="post" enctype="multipart/form-data" class="submit-form">{% csrf_token %}
+        <label for="nb">{% if project.is_auto %}Ton notebook (.ipynb), enregistré après avoir tout exécuté{% else %}Ton fichier (.ipynb) si tu en as un{% endif %}</label>
+        <input id="nb" type="file" name="notebook" accept=".ipynb">
+        {% if not project.is_auto %}
+          <label for="note">Ou un lien vers ton travail, ou un message</label>
+          <textarea id="note" name="note" rows="4" maxlength="2000">{{ note }}</textarea>
+        {% endif %}
+        <button class="cta">{% if project.is_auto %}Envoyer et vérifier{% else %}Envoyer{% endif %}</button>
+      </form>
+      {% if project.is_auto %}<p class="muted">Ton notebook est lu comme un simple fichier, il n'est jamais exécuté sur le site.</p>{% endif %}
+    </section>
+  {% endif %}
+
+  <p class="cta-row">
+    {% if state == "passed" and next_project %}<a class="cta" href="{{ next_project.get_absolute_url }}">Projet suivant : {{ next_project.title }}</a>{% endif %}
+    <a class="cta ghost" href="{{ course.get_absolute_url }}">Retour au cours</a>
+  </p>
+</div>
+{% endblock %}
