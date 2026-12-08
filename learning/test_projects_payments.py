@@ -80,7 +80,9 @@ class ProjectFlowTests(TestCase):
         cache.clear()
         self.user = User.objects.create_user("ama", password=PW)
         self.client.force_login(self.user)
-        course = Course.objects.get(subject__slug="python", number=1)
+        # cours 6 = « Python et pandas » (branche data), deux projets corrigés sur un fichier CSV
+        course = Course.objects.get(subject__slug="python", number=6)
+        Unlock.objects.create(user=self.user, course=course)
         self.p1, self.p2 = course.projects.all()
 
     def send(self, project, raw=None, name="rendu.ipynb", **extra):

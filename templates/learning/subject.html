@@ -7,34 +7,47 @@
 
   <header class="hero-card g-{{ subject|group }}">
     <span class="badge" aria-hidden="true">{{ subject|badge }}</span>
-    <div>
+    <div class="hero-text">
       <h1>{{ subject.name }}</h1>
       <p class="lead">{{ subject.description }}</p>
       <p class="facts-line">{{ courses|length }} cours · {{ free_count }} gratuits · le reste se débloque en payant</p>
     </div>
+    {% if art_courses %}
+    <ul class="hero-art" aria-label="Les cours en images">
+      {% for c in art_courses %}
+      <li><a href="#cours-{{ c.number }}" title="Cours {{ c.number }} : {{ c.title }}">
+        {% course_art c.art %}<span>{{ c.number }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   </header>
 
   <h2>Les cours</h2>
+  {% if groups %}
+    {% for g in groups %}
+    <section class="track t-{{ g.key }}" aria-labelledby="track-{{ g.key }}">
+      <header class="track-head">
+        <h3 id="track-{{ g.key }}">{{ g.title }}</h3>
+        <p>{{ g.intro }}</p>
+        {% if g.soon %}<p class="track-meta">Bientôt : cette branche est en préparation.</p>
+        {% else %}
+        <p class="track-meta">{{ g.totals.courses }} cours, {{ g.totals.lessons }} leçons, {{ g.totals.projects }} mini-projets, {{ g.totals.questions }} questions de quiz
+          {% if g.with_core %}<span class="track-path">Avec le tronc commun : {{ g.with_core.lessons }} leçons, {{ g.with_core.projects }} mini-projets, {{ g.with_core.questions }} questions</span>{% endif %}</p>
+        {% endif %}
+      </header>
+      {% if not g.soon %}
+      <ol class="rows">
+        {% for item in g.items %}{% include "learning/_course_row.html" %}{% endfor %}
+      </ol>
+      {% endif %}
+    </section>
+    {% endfor %}
+  {% else %}
   <ol class="rows">
-    {% for item in courses %}
-      {% with c=item.course %}
-      <li class="crow {% if not item.ok %}is-locked{% endif %}">
-        <a href="{{ c.get_absolute_url }}">
-          <span class="num">{{ c.number }}</span>
-          <span class="crow-body">
-            <span class="crow-title">{{ c.title }}</span>
-            {% if c.summary %}<span class="crow-sum">{{ c.summary }}</span>{% endif %}
-            <span class="crow-meta">{{ c.n_lessons }} leçons, {{ c.n_projects }} mini-projets
-              {% if item.ok and user.is_authenticated and c.n_lessons %}· {{ item.done }}/{{ c.n_lessons }} leçons faites{% endif %}</span>
-          </span>
-          {% if c.is_free %}<span class="stamp">Gratuit</span>
-          {% elif item.ok %}<span class="stamp ok">Débloqué</span>
-          {% else %}<span class="stamp lock">{{ c.price_xof }} FCFA</span>{% endif %}
-        </a>
-      </li>
-      {% endwith %}
+    {% for item in courses %}{% include "learning/_course_row.html" %}
     {% empty %}<li class="empty">Les cours arrivent bientôt.</li>{% endfor %}
   </ol>
+  {% endif %}
 
   <h2>Cohortes avec suivi</h2>
   {% for c in cohorts %}

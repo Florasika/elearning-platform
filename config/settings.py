@@ -32,7 +32,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    "learning.middleware.SplitSessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -114,6 +114,7 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # 7 jours, puis reconnexion
 SESSION_COOKIE_NAME = "sessionid" if DEBUG else "__Host-sessionid"
+ADMIN_SESSION_COOKIE_NAME = "admin_sessionid" if DEBUG else "__Host-admin-sessionid"
 
 CSRF_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_HTTPONLY = True
@@ -173,3 +174,16 @@ MEDIA_ROOT = BASE_DIR / "media"
 LANGUAGES = [("fr", "Français"), ("en", "English"), ("es", "Español"), ("pt", "Português")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 MIDDLEWARE += ["learning.middleware.UserLanguageMiddleware"]
+
+#admin username: Admin, MP: ADMIN1234567890
+#client username: flora; MP: Flora@1234
+
+# Cours payants (prix en euros)
+FREE_COURSES_PER_SUBJECT = 2
+COURSE_PRICES_EUR = {3: "9.00", 4: "12.00", 5: "15.00"}
+COURSE_PRICE_DEFAULT_EUR = "15.00"
+
+# PayPal : tant que ces deux valeurs sont vides, le bouton « Payer » n'apparaît pas.
+PAYPAL_CLIENT_ID = os.environ.get("PAYPAL_CLIENT_ID", "")
+PAYPAL_CLIENT_SECRET = os.environ.get("PAYPAL_CLIENT_SECRET", "")
+PAYPAL_ENV = os.environ.get("PAYPAL_ENV", "sandbox")  # "sandbox" pour tester, "live" en vrai

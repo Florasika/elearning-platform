@@ -32,9 +32,15 @@ class Course(models.Model):
     """Un cours = un module d'un sujet (Python – Cours 1, Cours 2…)."""
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="courses")
+    CORE, DEV, DATA, ENG = "core", "dev", "data", "eng"
+    TRACKS = [(CORE, "Tronc commun"), (DEV, "Développeur"), (DATA, "Data analyst"), (ENG, "Data engineer")]
+
     number = models.PositiveSmallIntegerField("numéro")
     title = models.CharField("titre", max_length=150)
     summary = models.TextField("résumé", blank=True)
+    track = models.CharField("parcours", max_length=8, choices=TRACKS, default=CORE)
+    art = models.CharField("illustration", max_length=20, blank=True,
+                           help_text="Nom de l'illustration affichée avec le cours (voir templates/learning/art/).")
     price = models.DecimalField(
         "prix en euros", max_digits=6, decimal_places=2, null=True, blank=True,
         help_text="Laisse vide pour utiliser le prix prévu pour ce numéro de cours (voir COURSE_PRICES_EUR).")

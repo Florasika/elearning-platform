@@ -40,3 +40,12 @@ PARCOURS = [
     ("logiciel", "Logiciel et objets", "Programmer des applications Java et des circuits Arduino.",
      ["java", "arduino"]),
 ]
+
+
+# Parcours d'un sujet découpé en branches : (clé, titre, phrase d'accroche)
+TRACKS = [
+    ("core", "Tronc commun", "Les bases à connaître avant de choisir ta voie. Elles servent à tous les parcours."),
+    ("dev", "Branche développeur", "Écrire des programmes solides : fichiers, erreurs, tests, objets et API."),
+    ("data", "Branche data analyst", "Lire, nettoyer, visualiser et présenter des données."),
+    ("eng", "Branche data engineer", "Construire des pipelines de données fiables et automatisés."),
+]

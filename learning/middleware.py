@@ -53,3 +53,61 @@ class UserLanguageMiddleware:
             translation.deactivate()
         response.headers.setdefault("Content-Language", code)
         return response
+
+
+from django.contrib.sessions.middleware import SessionMiddleware  # noqa: E402
+
+
+class SplitSessionMiddleware(SessionMiddleware):
+    """Deux sessions indépendantes dans le même navigateur : une pour le site élève, une pour l'admin.
+
+    Sans ça, il n'y a qu'un cookie de session : se connecter à l'admin déconnecte l'élève, et inversement.
+    Ici l'admin a son propre cookie, donc on peut rester connecté aux deux en même temps."""
+
+    @staticmethod
+    def _cookie_name(request):
+        if request.path.startswith("/" + settings.ADMIN_URL):
+            return settings.ADMIN_SESSION_COOKIE_NAME
+        return settings.SESSION_COOKIE_NAME
+
+    def process_request(self, request):
+        request.session = self.SessionStore(request.COOKIES.get(self._cookie_name(request)))
+
+    def process_response(self, request, response):
+        import time
+        from django.contrib.sessions.backends.base import UpdateError
+        from django.contrib.sessions.exceptions import SessionInterrupted
+        from django.utils.cache import patch_vary_headers
+        from django.utils.http import http_date
+
+        name = self._cookie_name(request)
+        try:
+            accessed, modified, empty = request.session.accessed, request.session.modified, request.session.is_empty()
+        except AttributeError:
+            return response
+        if name in request.COOKIES and empty:
+            response.delete_cookie(name, path=settings.SESSION_COOKIE_PATH, domain=settings.SESSION_COOKIE_DOMAIN,
+                                   samesite=settings.SESSION_COOKIE_SAMESITE)
+            need_vary = True
+        else:
+            need_vary = accessed
+            if (modified or settings.SESSION_SAVE_EVERY_REQUEST) and not empty:
+                if request.session.get_expire_at_browser_close():
+                    max_age = expires = None
+                else:
+                    max_age = request.session.get_expiry_age()
+                    expires = http_date(time.time() + max_age)
+                if response.status_code < 500:
+                    try:
+                        request.session.save()
+                    except UpdateError:
+                        raise SessionInterrupted("La session a été supprimée pendant la requête.")
+                    response.set_cookie(name, request.session.session_key, max_age=max_age, expires=expires,
+                                        domain=settings.SESSION_COOKIE_DOMAIN, path=settings.SESSION_COOKIE_PATH,
+                                        secure=settings.SESSION_COOKIE_SECURE or None,
+                                        httponly=settings.SESSION_COOKIE_HTTPONLY or None,
+                                        samesite=settings.SESSION_COOKIE_SAMESITE)
+                    need_vary = True
+        if need_vary:
+            patch_vary_headers(response, ("Cookie",))
+        return response

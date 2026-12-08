@@ -2,7 +2,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.db.models import Count, Sum
+from django.db.models import Count, F, Sum
 from django.db.models.functions import TruncDate
 from django.urls import reverse
 from django.utils import timezone
@@ -31,6 +31,18 @@ def build():
     pending = Submission.objects.filter(status=Submission.PENDING).count()
     full = sum(1 for c in Cohort.objects.filter(status=Cohort.OPEN) if c.is_full)
 
+    attempts = QuizAttempt.objects.filter(total__gt=0)
+    avg = attempts.aggregate(a=Sum("score"), b=Sum("total"))
+    success = round(100 * avg["a"] / avg["b"]) if avg["b"] else None
+    open_cohorts = Cohort.objects.filter(status=Cohort.OPEN)
+    seats_left = sum(c.seats_left for c in open_cohorts)
+
+    # Leçons terminées par sujet (les 6 plus suivis)
+    by_subject = list(Subject.objects.annotate(n=Count("courses__lessons__progress"))
+                      .filter(n__gt=0).order_by("-n").values("name", "n")[:6])
+    most = max((row["n"] for row in by_subject), default=1)
+    popular = [{"name": row["name"], "n": row["n"], "width": max(6, round(100 * row["n"] / most))} for row in by_subject]
+
     def link(name, *args):
         return reverse(name, args=args)
 
@@ -41,6 +53,8 @@ def build():
             {"label": "Places prises", "value": Enrollment.objects.count(), "note": f"{full} cohorte(s) complète(s)"},
             {"label": "Rendus à corriger", "value": pending, "note": "projets en attente", "alert": pending > 0},
             {"label": "Ventes", "value": f"{revenue:.2f} €", "note": f"{paid.count()} paiement(s) confirmé(s)"},
+            {"label": "Réussite aux quiz", "value": f"{success} %" if success is not None else "—", "note": "moyenne de tous les quiz"},
+            {"label": "Cohortes ouvertes", "value": open_cohorts.count(), "note": f"{seats_left} place(s) libre(s)"},
             {"label": "Quiz passés", "value": QuizAttempt.objects.count(), "note": f"{Progress.objects.count()} leçons terminées"},
         ],
         "content": [
@@ -48,6 +62,7 @@ def build():
             ("Leçons", Lesson.objects.count()), ("Questions de quiz", Question.objects.count()),
         ],
         "chart": chart,
+        "popular": popular,
         "chart_total": sum(counts),
         "shortcuts": [
             {"label": "Voir les utilisateurs", "url": link("admin:auth_user_changelist"), "hint": "Comptes, progression, accès"},

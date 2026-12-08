@@ -89,9 +89,9 @@ class QuizTests(BaseCase):
         for i, q in enumerate(Question.objects.filter(course=course)):
             good = Choice.objects.filter(question=q, is_correct=True).first()
             bad = Choice.objects.filter(question=q, is_correct=False).first()
-            data[f"q{q.pk}"] = (good if i < 2 else bad).pk  # 2 bonnes réponses sur 3
+            data[f"q{q.pk}"] = (good if i < 2 else bad).pk  # 2 bonnes réponses sur 5
         resp = self.client.post(reverse("quiz", args=["python", 1]), data)
-        self.assertContains(resp, 'class="score">2<small> / 3')
+        self.assertContains(resp, 'class="score">2<small> / 5')
 
     def test_progress_and_home(self):
         self.client.force_login(self.user)

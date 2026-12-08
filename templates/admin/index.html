@@ -24,7 +24,9 @@
         </div>
         {% endfor %}
       </div>
-      <p class="dash-contents">{% for label, n in d.content %}<span><b>{{ n }}</b> {{ label|lower }}</span>{% endfor %}</p>
+      <ul class="dash-stats" aria-label="Contenu de la plateforme">{% for label, n in d.content %}
+        <li><span class="dash-stat-n">{{ n }}</span><span class="dash-stat-l">{{ label }}</span></li>{% endfor %}
+      </ul>
     </section>
 
     <section class="dash-box">
@@ -36,6 +38,19 @@
       </ul>
     </section>
   </div>
+
+  <section class="dash-box dash-wide">
+    <h2>Sujets les plus suivis <span>leçons terminées</span></h2>
+    {% if d.popular %}
+    <ul class="hbars">
+      {% for row in d.popular %}
+      <li><span class="hbar-name">{{ row.name }}</span><span class="hbar-track"><span class="hbar-fill" style="width: {{ row.width }}%"></span></span><span class="hbar-n">{{ row.n }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="dash-empty">Aucune leçon terminée pour l'instant. Le graphique apparaîtra dès que les élèves avancent.</p>
+    {% endif %}
+  </section>
   {% endwith %}
 </div>
 {{ block.super }}

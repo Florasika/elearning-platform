@@ -70,14 +70,18 @@ class CatalogTests(TestCase):
         call_command("seed_pilot", verbosity=0)
 
     def test_every_subject_has_five_courses_with_three_lessons_and_two_projects(self):
-        from .models import Course
         self.assertEqual(Subject.objects.count(), 20)
-        for subject in Subject.objects.all():
+        for subject in Subject.objects.exclude(slug="python"):
             courses = list(subject.courses.all())
             self.assertEqual(len(courses), 5, subject.slug)
             for c in courses:
                 self.assertEqual(c.lessons.count(), 3, f"{subject.slug} {c.number}")
                 self.assertEqual(c.projects.count(), 2, f"{subject.slug} {c.number}")
+
+    def test_python_has_ten_courses_in_tracks(self):
+        courses = list(Subject.objects.get(slug="python").courses.all())
+        self.assertEqual([c.number for c in courses], list(range(1, 11)))
+        self.assertEqual([c.track for c in courses], ["core"] * 2 + ["dev"] * 3 + ["data"] * 5)
 
     def test_seed_is_idempotent(self):
         from .models import Course

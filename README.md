@@ -87,3 +87,46 @@ python manage.py test
 
 Le quota de 15 ne s'applique pour l'instant qu'aux **cohortes**. L'accès aux cours gratuits en autonomie
 n'est pas limité (il demande seulement un compte).
+
+## Projets corrigés automatiquement
+
+Chaque projet peut avoir des règles (`Project.checks`, voir `learning/grading.py`). L'élève dépose un
+notebook `.ipynb` ; il est lu comme du texte (jamais exécuté) : on vérifie les fonctions appelées et les
+résultats enregistrés. Réussi = le projet suivant du cours s'ouvre. Sans règles, le rendu attend ta
+validation : admin, table « Rendus », statut « Validé ». Les règles des projets Python des cours 1 et 2
+sont dans `seed_pilot.py` (`PROJECT_SPECS`) ; relance `python manage.py seed_pilot` pour les appliquer.
+
+## Paiement (PayPal, en euros)
+
+Variables d'environnement : `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV` (`sandbox` puis `live`),
+`SITE_URL`. Les prix par numéro de cours sont dans `COURSE_PRICES_EUR` (settings) ; un prix propre à un
+cours se règle dans l'admin. Dans l'espace développeur PayPal, ajoute un webhook vers
+`SITE_URL/paiement/webhook/` (événements CHECKOUT.ORDER.APPROVED et PAYMENT.CAPTURE.COMPLETED).
+Sans identifiants, le site reste en déblocage manuel (table « Unlock » de l'admin).
+Un cours n'est débloqué que si PayPal confirme la commande « COMPLETED », au bon montant, en euros.
+
+## Parcours, Mon espace et leçons rédigées
+
+- `/parcours/` : parcours conseillés (liste `PARCOURS` dans `learning/ui.py`), avec la progression de l'élève.
+- `/mon-espace/` : reprendre la dernière leçon, avancement par sujet, projets validés ou en attente, cohortes, cours débloqués. Pas de points ni de classement.
+- Une leçon a une durée, un niveau et des objectifs (un par ligne) à remplir dans l'admin. Ses titres `##` deviennent des sections numérotées ; la section « Essaie toi-même » est mise en valeur, et chaque bloc de code a un bouton « Copier » (`static/js/lesson.js`).
+- Le contenu rédigé vit dans `learning/lessons_content.py` (modèle : Linux, cours 1). `python manage.py seed_pilot` ne remplit que les textes encore vides, il n'écrase jamais tes modifications.
+
+## Interface, comptes et cookies
+
+- Nom du site : `SITE_NAME` dans `config/settings.py` (« Elearning » pour l'instant).
+- Barre du haut, pied de page et bandeau cookies sont dans `templates/base.html`. Les couleurs (thème clair et sombre) sont toutes dans `static/css/site.css`.
+- Cookies : `cookie_choice` retient « tout accepter » ou « refuser les optionnels ». Sans accord, les vidéos YouTube ne se chargent pas (lien « Ouvrir sur YouTube » à la place).
+- Les comptes d'administration ne peuvent pas se connecter sur le site des élèves, et inversement un compte d'élève n'ouvre pas l'admin. L'adresse de l'admin se change avec la variable `DJANGO_ADMIN_URL` (par exemple `gestion-k7x/`).
+- Mot de passe oublié : en développement, l'e-mail s'affiche dans le terminal où tourne `runserver`. En production, définir `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` et `DEFAULT_FROM_EMAIL`, sinon personne ne reçoit le lien.
+- Mon espace : tableau de bord, informations personnelles, sécurité, préférences (thème clair, sombre ou comme l'appareil). La déconnexion se fait depuis Mon espace, avec une fenêtre de confirmation.
+
+## Photo de profil, langues, admin
+
+- Photo : Mon espace > Informations personnelles (PNG/JPG/WebP, 2 Mo, recadrée 256×256). Fichiers dans `media/` ; en production, faire servir `MEDIA_ROOT` par le serveur web.
+- Langues : fr, en, es, pt. Seule l'interface commune est traduite (menus, pied de page, cookies, Mon espace) ; les cours restent en français. Pour ajouter une phrase : l'ajouter dans `locale/<code>/LC_MESSAGES/django.po`, puis `python manage.py compilemessages` (nécessite gettext).
+- Admin : tableau de bord (chiffres, inscriptions sur 14 jours, raccourcis) sur `/<DJANGO_ADMIN_URL>/`.
+
+## Python en parcours
+
+`python manage.py seed_pilot` (ou `seed_python_tracks`) range Python en tronc commun (cours 1-2), branche développeur (3-5) et branche data analyst (6-10, les anciens cours 1-5 déplacés sans perte). Chaque nouveau cours a 4 leçons, 5 mini-projets corrigés automatiquement et 5 questions de quiz. Le test `test_python_tracks` exécute la solution de référence de chaque projet pour garantir qu'il est réalisable.

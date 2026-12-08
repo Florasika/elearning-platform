@@ -287,11 +287,17 @@ class AvatarAndLanguageTests(TestCase):
         self.assertIn("Créer un compte", self.client.get(reverse("home")).content.decode())
 
 
+def admin_login(client, user):
+    """Connecte `user` à l'admin (cookie de session propre à l'admin)."""
+    client.force_login(user)
+    client.cookies[settings.ADMIN_SESSION_COOKIE_NAME] = client.cookies[settings.SESSION_COOKIE_NAME].value
+
+
 class AdminDashboardTests(TestCase):
     def test_dashboard_stats_and_shortcuts_for_admin_only(self):
         User.objects.create_user("eleve", "e@example.com", PW)
         admin = User.objects.create_superuser("boss", "b@example.com", PW)
-        self.client.force_login(admin)
+        admin_login(self.client, admin)
         html = self.client.get(reverse("admin:index")).content.decode()
         self.assertIn("Élèves inscrits", html)
         self.assertIn("Ajouter un cours", html)
@@ -301,7 +307,7 @@ class AdminDashboardTests(TestCase):
     def test_user_list_shows_role_and_progress(self):
         User.objects.create_user("eleve", "e@example.com", PW)
         admin = User.objects.create_superuser("boss", "b@example.com", PW)
-        self.client.force_login(admin)
+        admin_login(self.client, admin)
         html = self.client.get(reverse("admin:auth_user_changelist")).content.decode()
         self.assertIn("Leçons terminées", html)
         self.assertIn("Élève", html)
@@ -309,4 +315,36 @@ class AdminDashboardTests(TestCase):
     def test_client_cannot_open_admin(self):
         user = User.objects.create_user("eleve", "e@example.com", PW)
         self.client.force_login(user)
+        self.client.cookies[settings.ADMIN_SESSION_COOKIE_NAME] = self.client.cookies[settings.SESSION_COOKIE_NAME].value
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)
+
+
+class SeparateSessionsTests(TestCase):
+    def test_client_and_admin_stay_logged_in_together(self):
+        from django.test import Client
+        User.objects.create_user("eleve", "e@example.com", PW)
+        User.objects.create_superuser("boss", "b@example.com", PW)
+        c = Client()
+        admin_url = "/" + settings.ADMIN_URL
+        self.assertTrue(c.login(username="eleve", password=PW))  # login() pose le cookie standard
+        r = c.post(admin_url + "login/?next=" + admin_url, {"username": "boss", "password": PW})
+        self.assertEqual(r.status_code, 302)
+        # l'élève est toujours connecté sur le site...
+        self.assertEqual(c.get(reverse("my_space")).status_code, 200)
+        self.assertIn("eleve", c.get(reverse("account_profile")).content.decode())
+        # ...et l'admin aussi
+        self.assertEqual(c.get(admin_url).status_code, 200)
+        self.assertIn(settings.ADMIN_SESSION_COOKIE_NAME, c.cookies)
+        self.assertIn(settings.SESSION_COOKIE_NAME, c.cookies)
+
+    def test_logging_out_of_site_keeps_admin(self):
+        from django.test import Client
+        User.objects.create_user("eleve", "e@example.com", PW)
+        User.objects.create_superuser("boss", "b@example.com", PW)
+        c = Client()
+        admin_url = "/" + settings.ADMIN_URL
+        c.post(admin_url + "login/?next=" + admin_url, {"username": "boss", "password": PW})
+        c.login(username="eleve", password=PW)
+        c.post(reverse("logout"))
+        self.assertEqual(c.get(reverse("my_space")).status_code, 302)
+        self.assertEqual(c.get(admin_url).status_code, 200)

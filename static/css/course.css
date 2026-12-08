@@ -197,6 +197,55 @@ main.page {
   .page .cta, .page .crow > a { transition: none; }
 }
 
+
+/* Illustrations des cours (petits SVG dessinés au feutre, couleurs du thème) */
+.art { display: block; width: 100%; height: auto; }
+.art .ln { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.art .fl-y { fill: var(--note-yellow); } .art .fl-b { fill: var(--note-blue); } .art .fl-g { fill: var(--note-green); }
+.art .fl-r { fill: var(--note-red); } .art .fl-p { fill: var(--paper); }
+.art .code { fill: var(--code-bg); } .art .cd { stroke: var(--code-ink); }
+.art .cd.w { opacity: .55; } .art .cd-fill { fill: var(--marker); }
+.art .cd-dot.r { fill: #d9534f; } .art .cd-dot.y { fill: #f2b705; } .art .cd-dot.g { fill: #2f9e6b; }
+.art .pn { stroke: var(--pen); } .art .mk { stroke: var(--marker); stroke-width: 3; } .art .ok { stroke: var(--ok); stroke-width: 3.2; }
+.art .hl { stroke: none; }
+.art .tx { fill: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+.art .tx.small { font-size: 9px; font-weight: 600; }
+.art .dot circle { stroke: var(--ink); stroke-width: 1.4; }
+.art .dot.b circle { fill: var(--pen); } .art .dot.k circle { fill: var(--ink); }
+
+/* Le rectangle à droite de l'en-tête : une illustration par cours */
+.page .hero-card .hero-text { flex: 1; min-width: 0; }
+.page .hero-art {
+  list-style: none; margin: 0; padding: 12px; flex: none; width: min(360px, 42%); display: grid;
+  grid-template-columns: repeat(5, 1fr); gap: 8px; background: var(--tint); border: 2px dashed var(--edge); border-radius: 6px;
+}
+.page .hero-art a { position: relative; display: block; padding: 4px; border: 2px solid var(--edge); border-radius: 5px; background: var(--paper); transition: transform .15s; }
+.page .hero-art a:hover, .page .hero-art a:focus-visible { transform: translateY(-3px) rotate(-1.5deg); background: var(--note-yellow); }
+.page .hero-art a span { position: absolute; left: -6px; top: -8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--on-ink, #fff); font: 700 .7rem/1 var(--mono); }
+
+/* Parcours d'un sujet : tronc commun, branches */
+.page .track { margin: 0 0 40px; }
+.page .track-head { margin-bottom: 14px; }
+.page .track-head h3 { margin: 0 0 4px; font: 700 1.3rem/1.2 var(--serif); }
+.page .track-head p { margin: 0; color: var(--muted); }
+.page .track-head .track-meta { margin-top: 6px; color: var(--ink); font-size: .92rem; font-weight: 600; }
+.page .track-path { display: block; margin-top: 2px; color: var(--muted); font-weight: 500; }
+.page .track.t-core .track-head h3 { border-left: 8px solid var(--marker); padding-left: 10px; }
+.page .track.t-dev .track-head h3 { border-left: 8px solid var(--pen); padding-left: 10px; }
+.page .track.t-data .track-head h3 { border-left: 8px solid var(--ok); padding-left: 10px; }
+.page .track.t-eng .track-head h3 { border-left: 8px solid var(--bad); padding-left: 10px; }
+.page .crow-art { flex: none; width: 92px; padding: 3px; border: 2px solid var(--edge); border-radius: 5px; background: var(--paper); }
+.page .crow > a:hover .crow-art { background: var(--tint); }
+.page .crow.is-locked .crow-art { opacity: .6; }
+
+@media (max-width: 860px) {
+  .page .hero-card { flex-wrap: wrap; }
+  .page .hero-art { width: 100%; order: 3; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .page .crow-art { width: 64px; }
+}
+
 /* Parcours et Mon espace */
 .page .track { margin: 30px 0; }
 .page .path { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; counter-reset: step; }

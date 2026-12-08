@@ -1,0 +1,17 @@
+{% load learning_tags %}{% with c=item.course %}
+<li class="crow {% if not item.ok %}is-locked{% endif %}" id="cours-{{ c.number }}">
+  <a href="{{ c.get_absolute_url }}">
+    <span class="num">{{ c.number }}</span>
+    {% if c.art %}<span class="crow-art">{% course_art c.art %}</span>{% endif %}
+    <span class="crow-body">
+      <span class="crow-title">{{ c.title }}</span>
+      {% if c.summary %}<span class="crow-sum">{{ c.summary }}</span>{% endif %}
+      <span class="crow-meta">{{ c.n_lessons }} leçons, {{ c.n_projects }} mini-projets{% if c.n_questions %}, {{ c.n_questions }} questions de quiz{% endif %}
+        {% if item.ok and user.is_authenticated and c.n_lessons %}· {{ item.done }}/{{ c.n_lessons }} leçons faites{% endif %}</span>
+    </span>
+    {% if c.is_free %}<span class="stamp">Gratuit</span>
+    {% elif item.ok %}<span class="stamp ok">Débloqué</span>
+    {% else %}<span class="stamp lock">{{ c.price_eur|floatformat:"-2" }} €</span>{% endif %}
+  </a>
+</li>
+{% endwith %}

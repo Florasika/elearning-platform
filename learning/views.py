@@ -20,7 +20,7 @@ from django.utils import timezone
 from . import grading, payments, security
 from .forms import (AvatarForm, ClientAuthenticationForm, PreferencesForm, ProfileForm, SignupForm,
                     TuPasswordChangeForm)
-from .ui import PARCOURS, badge_for, group_for
+from .ui import PARCOURS, TRACKS, badge_for, group_for
 from .models import (Cohort, CohortFull, Course, Enrollment, Lesson, Order, Progress, Project,
                      Profile, QuizAttempt, Subject, Submission, Unlock)
 
@@ -99,17 +99,45 @@ def subject_detail(request, slug):
         done = dict(Progress.objects.filter(user=request.user, lesson__course__subject=subject)
                     .values("lesson__course").annotate(n=Count("id")).values_list("lesson__course", "n"))
     for c in subject.courses.annotate(n_lessons=Count("lessons", distinct=True),
-                                      n_projects=Count("projects", distinct=True)):
+                                      n_projects=Count("projects", distinct=True),
+                                      n_questions=Count("questions", distinct=True)).order_by("number"):
         courses.append({"course": c, "ok": c.user_can_access(request.user),
                         "done": done.get(c.pk, 0)})
+    groups = track_groups(courses)
     cohorts = subject.cohorts.filter(status=Cohort.OPEN)
     enrolled = set()
     if request.user.is_authenticated:
         enrolled = set(request.user.enrollments.values_list("cohort_id", flat=True))
     return render(request, "learning/subject.html", {
-        "subject": subject, "courses": courses, "cohorts": cohorts, "enrolled": enrolled,
+        "subject": subject, "courses": courses, "groups": groups, "cohorts": cohorts, "enrolled": enrolled,
+        "art_courses": [i["course"] for i in courses if i["course"].art],
         "free_count": settings.FREE_COURSES_PER_SUBJECT,
     })
+
+
+def track_groups(items):
+    """Range les cours d'un sujet par parcours. Un sujet sans parcours (tous « tronc commun ») reste en liste simple.
+
+    Chaque groupe donne ses totaux ; les branches ajoutent aussi ceux du tronc commun, car on suit les deux.
+    """
+    if not any(i["course"].track != Course.CORE for i in items):
+        return []
+
+    def totals(rows):
+        return {"courses": len(rows),
+                "lessons": sum(r["course"].n_lessons for r in rows),
+                "projects": sum(r["course"].n_projects for r in rows),
+                "questions": sum(r["course"].n_questions for r in rows)}
+
+    core = [i for i in items if i["course"].track == Course.CORE]
+    groups = []
+    for key, title, intro in TRACKS:
+        rows = [i for i in items if i["course"].track == key]
+        group = {"key": key, "title": title, "intro": intro, "items": rows, "totals": totals(rows), "soon": not rows}
+        if key != Course.CORE and rows:
+            group["with_core"] = totals(core + rows)
+        groups.append(group)
+    return groups
 
 
 def project_states(user, course):

@@ -9,6 +9,7 @@ from django.utils.text import slugify
 from learning.catalog import CATALOG
 from learning.lessons_content import LINUX_1, LINUX_1_PROJECTS, LINUX_1_QUIZ
 from learning.models import Choice, Cohort, Course, Lesson, Project, Question, Subject
+from learning.python_tracks import LEGACY_OFFSET, seed_courses, shift_legacy, tag_legacy
 
 TODO = "*Contenu à rédiger.*"
 
@@ -221,14 +222,18 @@ class Command(BaseCommand):
                 for title, lessons, projects in courses
             ]
 
+        # Python est découpé en parcours : les anciens cours (pandas, visualiser…) sont la branche data, cours 6 à 10.
+        shift_legacy(Subject.objects.get(slug="python"))
+
         for slug, courses in plan.items():
             subject = Subject.objects.get(slug=slug)
             was_empty = not subject.courses.exists()
-            for number, (title, summary, lessons, projects) in enumerate(courses, start=1):
+            first = LEGACY_OFFSET + 1 if slug == "python" else 1
+            for number, (title, summary, lessons, projects) in enumerate(courses, start=first):
                 course, _ = Course.objects.get_or_create(
                     subject=subject, number=number, defaults={"title": title, "summary": summary})
                 for i, ltitle in enumerate(lessons, start=1):
-                    body = SAMPLE_LESSON if (slug == "python" and number == 1 and i == 1) else TODO
+                    body = SAMPLE_LESSON if (slug == "python" and number == first and i == 1) else TODO
                     Lesson.objects.get_or_create(course=course, order=i, defaults={"title": ltitle, "body": body})
                 for i, (ptitle, brief) in enumerate(projects, start=1):
                     Project.objects.get_or_create(course=course, order=i, defaults={"title": ptitle, "brief": brief})
@@ -239,6 +244,7 @@ class Command(BaseCommand):
         # Énoncés réels, jeux de données et règles de correction (sans écraser tes modifications :
         # un projet qui a déjà des règles n'est pas touché).
         for (slug, cnum, pnum), spec in PROJECT_SPECS.items():
+            cnum += LEGACY_OFFSET if slug == "python" else 0
             project = Project.objects.get(course__subject__slug=slug, course__number=cnum, order=pnum)
             if not project.checks:
                 project.brief, project.dataset_url, project.checks = spec["brief"], spec["dataset_url"], spec["checks"]
@@ -264,7 +270,9 @@ class Command(BaseCommand):
                     Choice.objects.create(question=q, text=ctext, is_correct=ok)
 
         python = Subject.objects.get(slug="python")
-        course1 = Course.objects.get(subject=python, number=1)
+        tag_legacy(python)
+        seed_courses(python)
+        course1 = Course.objects.get(subject=python, number=LEGACY_OFFSET + 1)
         if not course1.questions.exists():
             for text, expl, choices in QUIZ_COURS_1:
                 q = Question.objects.create(course=course1, text=text, explanation=expl)
