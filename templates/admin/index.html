@@ -1,0 +1,42 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="dash">
+  {% with d=dashboard %}
+  <section class="dash-cards" aria-label="Chiffres clés">
+    {% for c in d.cards %}
+    <div class="dash-card{% if c.alert %} alert{% endif %}">
+      <p class="dash-value">{{ c.value }}</p>
+      <p class="dash-label">{{ c.label }}</p>
+      <p class="dash-note">{{ c.note }}</p>
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="dash-cols">
+    <section class="dash-box">
+      <h2>Inscriptions, 14 derniers jours <span>{{ d.chart_total }} au total</span></h2>
+      <div class="dash-chart" role="img" aria-label="Nombre d'inscriptions par jour">
+        {% for b in d.chart %}
+        <div class="bar-col" title="{{ b.label }} : {{ b.n }}">
+          <span class="bar-n">{{ b.n }}</span>
+          <span class="bar" style="height: {{ b.height }}px"></span>
+          <span class="bar-l">{{ b.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="dash-contents">{% for label, n in d.content %}<span><b>{{ n }}</b> {{ label|lower }}</span>{% endfor %}</p>
+    </section>
+
+    <section class="dash-box">
+      <h2>Raccourcis</h2>
+      <ul class="dash-links">
+        {% for s in d.shortcuts %}
+        <li><a href="{{ s.url }}"><strong>{{ s.label }}</strong><small>{{ s.hint }}</small></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+  {% endwith %}
+</div>
+{{ block.super }}
+{% endblock %}

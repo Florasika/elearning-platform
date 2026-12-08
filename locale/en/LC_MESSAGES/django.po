@@ -1,0 +1,142 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: 1.0\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Aller au contenu"
+msgstr "Skip to content"
+
+msgid "Navigation principale"
+msgstr "Main navigation"
+
+msgid "Sujets"
+msgstr "Subjects"
+
+msgid "Parcours"
+msgstr "Paths"
+
+msgid "Mon espace"
+msgstr "My space"
+
+msgid "Connexion"
+msgstr "Log in"
+
+msgid "Créer un compte"
+msgstr "Create an account"
+
+msgid ""
+"Apprendre la data et le développement avec des leçons courtes et de vrais "
+"mini-projets."
+msgstr "Learn data and development with short lessons and real mini-projects."
+
+msgid "Apprendre"
+msgstr "Learn"
+
+msgid "Tous les sujets"
+msgstr "All subjects"
+
+msgid "Les parcours"
+msgstr "Learning paths"
+
+msgid "Rejoindre le Discord"
+msgstr "Join the Discord"
+
+msgid "Mon compte"
+msgstr "My account"
+
+msgid "Sécurité"
+msgstr "Security"
+
+msgid "Mot de passe oublié"
+msgstr "Forgot password"
+
+msgid "Informations"
+msgstr "Information"
+
+msgid "Confidentialité et cookies"
+msgstr "Privacy and cookies"
+
+msgid "Gérer mes cookies"
+msgstr "Manage my cookies"
+
+msgid "Tous droits réservés."
+msgstr "All rights reserved."
+
+msgid "Les cookies sur ce site"
+msgstr "Cookies on this site"
+
+msgid ""
+"Des cookies nécessaires gardent ta session et protègent les formulaires. Les"
+" cookies optionnels permettent d'afficher les vidéos YouTube dans les "
+"leçons. Tu choisis."
+msgstr ""
+"Necessary cookies keep your session and protect the forms. Optional cookies "
+"let YouTube videos appear in lessons. You choose."
+
+msgid "Tout accepter"
+msgstr "Accept all"
+
+msgid "Refuser les optionnels"
+msgstr "Refuse optional ones"
+
+msgid "En savoir plus"
+msgstr "Learn more"
+
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "Informations personnelles"
+msgstr "Personal information"
+
+msgid "Préférences"
+msgstr "Preferences"
+
+msgid "Se déconnecter"
+msgstr "Log out"
+
+msgid "Fermer sans me déconnecter"
+msgstr "Close without logging out"
+
+msgid "Te déconnecter ?"
+msgstr "Log out?"
+
+msgid ""
+"Tu devras te reconnecter pour reprendre tes cours. Ta progression est bien "
+"gardée."
+msgstr ""
+"You'll need to log in again to resume your courses. Your progress is safe."
+
+msgid "Oui, me déconnecter"
+msgstr "Yes, log me out"
+
+msgid "Non, rester"
+msgstr "No, stay"
+
+msgid "Thème du site"
+msgstr "Site theme"
+
+msgid "Clair"
+msgstr "Light"
+
+msgid "Sombre"
+msgstr "Dark"
+
+msgid "Comme mon appareil"
+msgstr "Same as my device"
+
+msgid "Langue"
+msgstr "Language"
+
+msgid ""
+"La navigation, les menus et ton espace changent de langue. Les cours et les "
+"pages d'information restent en français pour l'instant."
+msgstr ""
+"Navigation, menus and your space change language. Courses and information "
+"pages stay in French for now."
+
+msgid "Enregistrer"
+msgstr "Save"

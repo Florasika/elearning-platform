@@ -108,3 +108,31 @@ class TuSetPasswordForm(SetPasswordForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _tutoie(self)
+
+
+class AvatarForm(forms.Form):
+    """Photo de profil : on vérifie que c'est une vraie image, puis on la recadre en carré de 256 px."""
+
+    MAX_BYTES = 2 * 1024 * 1024
+    photo = forms.ImageField(label="Choisir une photo", widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+                             error_messages={"invalid_image": "Ce fichier n'est pas une image lisible (PNG, JPG ou WebP)."})
+
+    def clean_photo(self):
+        photo = self.cleaned_data["photo"]
+        if photo.size > self.MAX_BYTES:
+            raise forms.ValidationError("Cette image pèse plus de 2 Mo. Choisis-en une plus légère.")
+        if getattr(photo, "image", None) is not None and photo.image.format not in ("PNG", "JPEG", "WEBP"):
+            raise forms.ValidationError("Formats acceptés : PNG, JPG ou WebP.")
+        return photo
+
+    def save(self, profile):
+        from io import BytesIO
+        from django.core.files.base import ContentFile
+        from PIL import Image, ImageOps
+        image = ImageOps.exif_transpose(Image.open(self.cleaned_data["photo"]))
+        image = ImageOps.fit(image.convert("RGB"), (256, 256), Image.LANCZOS)
+        buffer = BytesIO()
+        image.save(buffer, "JPEG", quality=88)
+        if profile.avatar:
+            profile.avatar.delete(save=False)
+        profile.avatar.save(f"{profile.user_id}.jpg", ContentFile(buffer.getvalue()), save=True)

@@ -54,14 +54,8 @@ main.home {
 .home .stats li:nth-child(2) { transform: rotate(-1deg); } .home .stats li:nth-child(3) { transform: rotate(.8deg); }
 .home .stats strong { font: 700 2.3rem/1 var(--serif); color: var(--ink); background: linear-gradient(transparent 62%, var(--marker) 62%); align-self: flex-start; padding-inline: 2px; }
 .home .stats span { color: var(--muted); font-size: .92rem; font-weight: 600; }
-.home .more { justify-content: center; margin-top: 36px; max-width: none; }
 
 /* La « page de cours » : cellule de code + résultat */
-.home .hero-page { margin: 0; }
-.home .notebook {
-  background: var(--card); border: 2px solid var(--edge); border-radius: 6px;
-  box-shadow: 8px 8px 0 var(--edge); transform: rotate(-1.2deg); overflow: hidden;
-}
 .home .notebook-bar {
   display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px;
   background: var(--marker); border-bottom: 2px solid var(--edge); font-weight: 700; font-size: .9rem;
@@ -82,12 +76,6 @@ main.home {
 .home .out pre { animation: write-out 1.4s steps(26, end) .9s both; }
 @keyframes write-out { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-.home .note {
-  display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px;
-  margin: 22px 8px 0 0; color: var(--pen); font: italic 1.1rem/1.3 var(--serif);
-  transform: rotate(1.5deg);
-}
-.home .note svg { flex: none; fill: none; stroke: var(--pen); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Sections ---------- */
 .home .section { padding-block: clamp(48px, 7vw, 88px); }
@@ -149,14 +137,6 @@ main.home {
 @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
 
 /* ---------- 3. Deux façons d'apprendre ---------- */
-.home .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; margin-top: 28px; align-items: start; }
-.home .mode { background: var(--paper); border: 2px solid var(--edge); border-radius: 6px; padding: 28px; }
-.home .mode ul { margin: 16px 0 24px; padding-left: 20px; }
-.home .mode li { margin: 8px 0; }
-.home .mode-cohort { box-shadow: 8px 8px 0 var(--marker); border-color: var(--ink); }
-/* style.css définit déjà une classe .seats (page d'un sujet) : on la neutralise ici */
-.home .seats, .home .seats.full { margin: 0 0 18px; padding: 10px 14px; background: var(--marker); color: var(--ink); font-weight: 400; border-radius: 4px; font-size: .95rem; }
-.home .seats.full { background: var(--note-red); }
 
 /* ---------- 4. Cours gratuits : des lignes de cahier ---------- */
 .home .ruled { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--edge); }
@@ -172,10 +152,6 @@ main.home {
 .home .empty { padding: 20px 8px; color: var(--muted); }
 
 /* ---------- 5. Étapes (c'est vraiment une suite : numérotation utile) ---------- */
-.home .steps { list-style: none; counter-reset: step; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; }
-.home .steps li { counter-increment: step; padding-top: 16px; border-top: 2px solid var(--edge); }
-.home .steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 10px; border: 2px solid var(--edge); border-radius: 50%; background: var(--marker); font: 700 1rem var(--serif); }
-.home .steps p { margin: 0; color: var(--muted); }
 
 /* ---------- 6. Dernier appel ---------- */
 .home .closing { background: var(--deep); color: #fff; padding-block: clamp(48px, 7vw, 80px); }
@@ -189,13 +165,6 @@ main.home {
 /* ---------- Mobile ---------- */
 @media (max-width: 860px) {
   .home .hero-grid { grid-template-columns: 1fr; }
-  .home .hero-page { padding-right: 6px; }
-  .home .notebook { transform: none; box-shadow: 5px 5px 0 var(--edge); }
-  .home .row { grid-template-columns: 1fr auto; }
-  .home .row-subject { grid-column: 1 / -1; }
-  .home .row-meta { grid-column: 1; }
-  .home .stamp { grid-column: 2; grid-row: 3; }
-  .home .closing-grid { grid-template-columns: 1fr; }
 }
 
 /* Respecte le choix « réduire les animations » du système */
@@ -205,3 +174,74 @@ main.home {
   .home .tile { animation: none; }
 }
 .home .page-title { font: 700 clamp(2rem, 4.5vw, 3rem)/1.1 var(--serif); margin: 0 0 12px; letter-spacing: -.02em; }
+
+
+/* ---------- En-tête de section : titre à gauche, bouton à droite ---------- */
+.home .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 32px; flex-wrap: wrap; margin-bottom: 32px; }
+.home .sec-head .section-lead { margin-bottom: 0; }
+.home .sec-head > .cta { flex: none; }
+
+/* ---------- Illustration : quatre cartes qui se superposent ---------- */
+.home .collage { margin: 0; position: relative; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: auto auto auto; gap: 0; padding-bottom: 18px; }
+.home .c-card { background: var(--card); border: 2px solid var(--edge); border-radius: 6px; box-shadow: 6px 6px 0 var(--edge); position: relative; overflow: hidden; animation: settle .55s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.home .c-notebook { grid-column: 1 / 7; grid-row: 1; transform: rotate(-1.2deg); }
+.home .c-chart { grid-column: 1 / 4; grid-row: 2; margin-top: 6px; margin-left: 14px; transform: rotate(1.4deg); animation-delay: .12s; z-index: 2; }
+.home .c-check { grid-column: 4 / 7; grid-row: 2; margin-top: 10px; margin-left: 22px; transform: rotate(-1.6deg); background: var(--note-yellow); animation-delay: .24s; z-index: 2; }
+.home .c-term { grid-column: 2 / 6; grid-row: 3; margin-top: 18px; transform: rotate(.8deg); background: var(--code-bg); color: var(--code-ink); border-color: var(--edge); padding: 12px 16px; font: 13px/1.7 var(--mono); animation-delay: .36s; z-index: 3; }
+.home .c-term p { margin: 0; max-width: none; }
+.home .prompt { color: #7be0a8; }
+.home .caret { display: inline-block; width: 8px; height: 15px; vertical-align: -2px; background: var(--code-ink); }
+.home .c-title { margin: 0; padding: 10px 14px 0; font: 700 .95rem var(--serif); max-width: none; }
+.home .c-chart svg { display: block; width: 100%; height: auto; padding: 4px 10px 10px; }
+.home .c-chart .axis { stroke: var(--grid-dark); stroke-width: 2; }
+.home .c-chart .bar { fill: var(--pen); } .home .c-chart .b2 { fill: var(--marker); stroke: var(--edge); stroke-width: 2; } .home .c-chart .b3 { fill: var(--pen); }
+.home .c-chart .lbl { fill: var(--muted); font: 600 11px var(--mono); }
+.home .c-check ul { list-style: none; margin: 0; padding: 8px 14px 14px; }
+.home .c-check li { padding: 3px 0 3px 24px; position: relative; font-size: .9rem; }
+.home .c-check li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+.home .ok-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--ok); color: #fff; font-size: .8rem; }
+.home .notebook-bar { display: flex; justify-content: space-between; gap: 12px; }
+
+/* ---------- Deux façons d'apprendre ---------- */
+.home .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; align-items: stretch; }
+.home .way { position: relative; display: flex; flex-direction: column; padding: 0 28px 26px; background: var(--card); border: 2px solid var(--edge); border-radius: 6px; box-shadow: 6px 6px 0 var(--edge); }
+.home .way-group { box-shadow: 8px 8px 0 var(--marker); }
+.home .way-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 -28px 22px; padding: 12px 28px; border-bottom: 2px solid var(--edge); background: var(--note-blue); border-radius: 4px 4px 0 0; }
+.home .way-group .way-top { background: var(--note-yellow); }
+.home .way-tab { display: inline-flex; align-items: center; gap: 8px; font: 700 1rem var(--serif); }
+.home .way-tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.home .way-tag { padding: 3px 12px; border: 2px solid var(--edge); border-radius: 99px; background: var(--card); font: 700 .8rem var(--mono); }
+.home .way-tag.hot { background: var(--marker); }
+.home .way h3 { font-size: 1.5rem; margin-bottom: 6px; }
+.home .way > p { margin: 0 0 4px; color: var(--muted); }
+.home .ticks { list-style: none; margin: 18px 0 22px; padding: 0; display: grid; gap: 10px; }
+.home .ticks li { position: relative; padding-left: 32px; }
+.home .ticks li::before { content: "✓"; position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--edge); border-radius: 50%; background: var(--note-green); color: var(--ok); font: 700 .8rem var(--mono); }
+.home .meter { margin: 0 0 22px; padding: 14px 16px; background: var(--note-yellow); border: 2px dashed var(--edge); border-radius: 6px; }
+.home .meter p { margin: 10px 0 0; font-size: .95rem; max-width: none; }
+.home .pips { display: flex; flex-wrap: wrap; gap: 5px; }
+.home .pip { width: 22px; height: 22px; border: 2px solid var(--edge); border-radius: 4px; background: var(--card); }
+.home .pip.taken { background: var(--pen); }
+.home .way-foot { margin: auto 0 0; padding-top: 4px; }
+
+/* ---------- Comment ça se passe : un chemin en pointillés ---------- */
+.home .journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
+.home .journey::before { content: ""; position: absolute; left: 12%; right: 12%; top: 34px; border-top: 3px dashed var(--grid-dark); }
+.home .stop { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+.home .stop-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 68px; height: 68px; margin: 0 0 18px; border: 2px solid var(--edge); border-radius: 50%; background: var(--card); box-shadow: 4px 4px 0 var(--edge); }
+.home .stop-icon svg { width: 30px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.home .stop-icon.i1 { background: var(--marker); } .home .stop-icon.i4 { background: var(--pen); } .home .stop-icon.i4 svg { stroke: #fff; }
+.home .stop-n { margin: 0 0 4px; font: 700 .8rem var(--mono); color: var(--pen); }
+.home .stop h3 { margin-bottom: 6px; }
+.home .stop p:last-child { margin: 0; color: var(--muted); }
+
+/* Animation unique : les cartes de l'illustration se posent l'une après l'autre */
+@media (max-width: 860px) {
+  .home .journey { grid-template-columns: 1fr; gap: 28px; }
+  .home .journey::before { left: 33px; right: auto; top: 20px; bottom: 20px; border-top: 0; border-left: 3px dashed var(--grid-dark); }
+  .home .stop { padding-left: 90px; min-height: 68px; }
+  .home .stop-icon { position: absolute; left: 0; top: 0; margin: 0; }
+  .home .collage { max-width: 520px; }
+}
+@media (prefers-reduced-motion: reduce) { .home .c-card { animation: none; } }
+@keyframes settle { from { opacity: 0; translate: 0 -18px; } to { opacity: 1; translate: 0 0; } }

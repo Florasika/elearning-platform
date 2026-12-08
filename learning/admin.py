@@ -1,7 +1,60 @@
 from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.db.models import Count
 
+from . import admin_dashboard
 from .models import (Choice, Cohort, Course, Enrollment, Lesson, Order, Progress, Project,
                      Question, QuizAttempt, Subject, Submission, Unlock)
+
+# Habillage et tableau de bord de l'admin (distincts de l'espace élève)
+admin.site.site_header = "Elearning · administration"
+admin.site.site_title = "Administration Elearning"
+admin.site.index_title = "Tableau de bord"
+
+_each_context = admin.site.each_context
+
+
+def _each_context_with_dashboard(request):
+    context = _each_context(request)
+    context["dashboard"] = admin_dashboard.build  # appelé seulement par la page d'accueil de l'admin
+    return context
+
+
+admin.site.each_context = _each_context_with_dashboard
+
+User = get_user_model()
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    """Liste des comptes avec la progression de chacun."""
+
+    list_display = ("username", "email", "role", "lessons_done", "date_joined", "last_login", "is_active")
+    list_filter = ("is_staff", "is_active", "date_joined")
+    search_fields = ("username", "email")
+    date_hierarchy = "date_joined"
+    actions = ["deactivate", "activate"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_done=Count("progress", distinct=True))
+
+    @admin.display(description="Rôle")
+    def role(self, user):
+        return "Administrateur" if user.is_staff or user.is_superuser else "Élève"
+
+    @admin.display(description="Leçons terminées", ordering="_done")
+    def lessons_done(self, user):
+        return user._done
+
+    @admin.action(description="Désactiver les comptes sélectionnés")
+    def deactivate(self, request, queryset):
+        queryset.exclude(pk=request.user.pk).update(is_active=False)
+
+    @admin.action(description="Réactiver les comptes sélectionnés")
+    def activate(self, request, queryset):
+        queryset.update(is_active=True)
 
 
 @admin.register(Subject)
@@ -23,8 +76,20 @@ class ProjectInline(admin.StackedInline):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("subject", "number", "title", "price")
+    list_display = ("subject", "number", "title", "price", "lesson_count", "question_count")
     list_filter = ("subject",)
+    search_fields = ("title",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_lessons=Count("lessons", distinct=True), _questions=Count("questions", distinct=True))
+
+    @admin.display(description="Leçons", ordering="_lessons")
+    def lesson_count(self, course):
+        return course._lessons
+
+    @admin.display(description="Questions", ordering="_questions")
+    def question_count(self, course):
+        return course._questions
     inlines = [LessonInline, ProjectInline]
 
 

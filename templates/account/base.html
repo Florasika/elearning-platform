@@ -1,14 +1,14 @@
-{% extends "page_base.html" %}
+{% extends "page_base.html" %}{% load i18n %}
 {% block content %}
 <div class="wrap account">
-  <aside class="account-menu" aria-label="Mon espace">
-    <p class="side-title">Mon espace</p>
-    <p class="who-name">{{ user.username }}</p>
+  <aside class="account-menu" aria-label="{% trans "Mon espace" %}">
+    <p class="side-title">{% trans "Mon espace" %}</p>
+    <div class="who">{% include "account/_avatar.html" %}<p class="who-name">{{ user.username }}</p></div>
     <ul>
       {% for url_name, label in sections %}
-        <li><a href="{% url url_name %}"{% if url_name == active %} aria-current="page"{% endif %}>{{ label }}</a></li>
+        <li><a href="{% url url_name %}"{% if url_name == active %} aria-current="page"{% endif %}>{% trans label %}</a></li>
       {% endfor %}
-      <li><a class="logout-link" href="#quitter">Se déconnecter</a></li>
+      <li><a class="logout-link" href="#quitter">{% trans "Se déconnecter" %}</a></li>
     </ul>
   </aside>
   <div class="account-main">
@@ -18,13 +18,14 @@
 </div>
 
 <div class="modal" id="quitter" role="dialog" aria-modal="true" aria-labelledby="quitter-titre">
-  <a class="modal-bg" href="#" aria-label="Fermer sans me déconnecter" tabindex="-1"></a>
+  <a class="modal-bg" href="#" aria-label="{% trans "Fermer sans me déconnecter" %}" tabindex="-1"></a>
   <div class="modal-card">
-    <h2 id="quitter-titre">Te déconnecter ?</h2>
-    <p>Tu devras te reconnecter pour reprendre tes cours. Ta progression est bien gardée.</p>
+    <p class="modal-logo"><span class="brand-mark" aria-hidden="true">E</span>{{ SITE_NAME }}</p>
+    <h2 id="quitter-titre">{% trans "Te déconnecter ?" %}</h2>
+    <p>{% trans "Tu devras te reconnecter pour reprendre tes cours. Ta progression est bien gardée." %}</p>
     <div class="modal-actions">
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-btn">Oui, me déconnecter</button></form>
-      <a class="nav-btn ghost" href="#">Non, rester</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-btn">{% trans "Oui, me déconnecter" %}</button></form>
+      <a class="nav-btn ghost" href="#">{% trans "Non, rester" %}</a>
     </div>
   </div>
 </div>

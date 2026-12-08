@@ -1,0 +1,145 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: 1.0\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Aller au contenu"
+msgstr "Ir al contenido"
+
+msgid "Navigation principale"
+msgstr "Navegación principal"
+
+msgid "Sujets"
+msgstr "Temas"
+
+msgid "Parcours"
+msgstr "Rutas"
+
+msgid "Mon espace"
+msgstr "Mi espacio"
+
+msgid "Connexion"
+msgstr "Iniciar sesión"
+
+msgid "Créer un compte"
+msgstr "Crear una cuenta"
+
+msgid ""
+"Apprendre la data et le développement avec des leçons courtes et de vrais "
+"mini-projets."
+msgstr ""
+"Aprende datos y desarrollo con lecciones cortas y miniproyectos reales."
+
+msgid "Apprendre"
+msgstr "Aprender"
+
+msgid "Tous les sujets"
+msgstr "Todos los temas"
+
+msgid "Les parcours"
+msgstr "Las rutas"
+
+msgid "Rejoindre le Discord"
+msgstr "Unirse al Discord"
+
+msgid "Mon compte"
+msgstr "Mi cuenta"
+
+msgid "Sécurité"
+msgstr "Seguridad"
+
+msgid "Mot de passe oublié"
+msgstr "Contraseña olvidada"
+
+msgid "Informations"
+msgstr "Información"
+
+msgid "Confidentialité et cookies"
+msgstr "Privacidad y cookies"
+
+msgid "Gérer mes cookies"
+msgstr "Gestionar mis cookies"
+
+msgid "Tous droits réservés."
+msgstr "Todos los derechos reservados."
+
+msgid "Les cookies sur ce site"
+msgstr "Las cookies en este sitio"
+
+msgid ""
+"Des cookies nécessaires gardent ta session et protègent les formulaires. Les"
+" cookies optionnels permettent d'afficher les vidéos YouTube dans les "
+"leçons. Tu choisis."
+msgstr ""
+"Las cookies necesarias mantienen tu sesión y protegen los formularios. Las "
+"opcionales permiten mostrar los vídeos de YouTube en las lecciones. Tú "
+"eliges."
+
+msgid "Tout accepter"
+msgstr "Aceptar todo"
+
+msgid "Refuser les optionnels"
+msgstr "Rechazar las opcionales"
+
+msgid "En savoir plus"
+msgstr "Saber más"
+
+msgid "Tableau de bord"
+msgstr "Panel"
+
+msgid "Informations personnelles"
+msgstr "Información personal"
+
+msgid "Préférences"
+msgstr "Preferencias"
+
+msgid "Se déconnecter"
+msgstr "Cerrar sesión"
+
+msgid "Fermer sans me déconnecter"
+msgstr "Cerrar sin cerrar sesión"
+
+msgid "Te déconnecter ?"
+msgstr "¿Cerrar sesión?"
+
+msgid ""
+"Tu devras te reconnecter pour reprendre tes cours. Ta progression est bien "
+"gardée."
+msgstr ""
+"Tendrás que volver a iniciar sesión para retomar tus cursos. Tu progreso "
+"está guardado."
+
+msgid "Oui, me déconnecter"
+msgstr "Sí, cerrar sesión"
+
+msgid "Non, rester"
+msgstr "No, quedarme"
+
+msgid "Thème du site"
+msgstr "Tema del sitio"
+
+msgid "Clair"
+msgstr "Claro"
+
+msgid "Sombre"
+msgstr "Oscuro"
+
+msgid "Comme mon appareil"
+msgstr "Como mi dispositivo"
+
+msgid "Langue"
+msgstr "Idioma"
+
+msgid ""
+"La navigation, les menus et ton espace changent de langue. Les cours et les "
+"pages d'information restent en français pour l'instant."
+msgstr ""
+"La navegación, los menús y tu espacio cambian de idioma. Los cursos y las "
+"páginas informativas siguen en francés por ahora."
+
+msgid "Enregistrer"
+msgstr "Guardar"

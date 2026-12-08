@@ -1,19 +1,19 @@
-{% extends "account/base.html" %}
-{% block title %}Préférences{% endblock %}
-{% block heading %}Préférences{% endblock %}
+{% extends "account/base.html" %}{% load i18n %}
+{% block title %}{% trans "Préférences" %}{% endblock %}
+{% block heading %}{% trans "Préférences" %}{% endblock %}
 {% block section %}
 <form method="post" class="panel auth-form" novalidate>{% csrf_token %}
   <fieldset class="choices">
-    <legend>Thème du site</legend>
+    <legend>{% trans "Thème du site" %}</legend>
     {% for radio in form.theme %}
-      <label class="choice">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>
+      <label class="choice">{{ radio.tag }} <span>{% trans radio.choice_label %}</span></label>
     {% endfor %}
   </fieldset>
   <div class="field">
-    <label for="{{ form.language.id_for_label }}">Langue</label>
+    <label for="{{ form.language.id_for_label }}">{% trans "Langue" %}</label>
     {{ form.language }}
-    <div class="field-help">Le site est disponible en français pour l'instant. D'autres langues viendront plus tard.</div>
+    <div class="field-help">{% trans "La navigation, les menus et ton espace changent de langue. Les cours et les pages d'information restent en français pour l'instant." %}</div>
   </div>
-  <button class="cta">Enregistrer</button>
+  <button class="cta">{% trans "Enregistrer" %}</button>
 </form>
 {% endblock %}

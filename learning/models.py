@@ -17,6 +17,8 @@ class Subject(models.Model):
     published = models.BooleanField("publié", default=False)
 
     class Meta:
+        verbose_name = "sujet"
+        verbose_name_plural = "sujets"
         ordering = ["order", "name"]
 
     def __str__(self):
@@ -38,6 +40,8 @@ class Course(models.Model):
         help_text="Laisse vide pour utiliser le prix prévu pour ce numéro de cours (voir COURSE_PRICES_EUR).")
 
     class Meta:
+        verbose_name = "cours"
+        verbose_name_plural = "cours"
         ordering = ["subject", "number"]
         unique_together = [("subject", "number")]
 
@@ -85,6 +89,8 @@ class Lesson(models.Model):
     objectives = models.TextField("objectifs (un par ligne)", blank=True)
 
     class Meta:
+        verbose_name = "leçon"
+        verbose_name_plural = "leçons"
         ordering = ["course", "order"]
 
     def objective_list(self):
@@ -130,6 +136,8 @@ class Project(models.Model):
         help_text='Liste de règles, voir learning/grading.py. Vide = correction par le formateur.')
 
     class Meta:
+        verbose_name = "projet"
+        verbose_name_plural = "projets"
         ordering = ["course", "order"]
 
     def __str__(self):
@@ -158,6 +166,8 @@ class Submission(models.Model):
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "rendu"
+        verbose_name_plural = "rendus"
         ordering = ["-created"]
 
     def __str__(self):
@@ -172,6 +182,10 @@ class Question(models.Model):
     def __str__(self):
         return self.text
 
+    class Meta:
+        verbose_name = "question de quiz"
+        verbose_name_plural = "questions de quiz"
+
 
 class Choice(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="choices")
@@ -180,6 +194,10 @@ class Choice(models.Model):
 
     def __str__(self):
         return self.text
+
+    class Meta:
+        verbose_name = "choix"
+        verbose_name_plural = "choix"
 
 
 class Cohort(models.Model):
@@ -193,6 +211,8 @@ class Cohort(models.Model):
     status = models.CharField("statut", max_length=10, choices=STATUSES, default=OPEN)
 
     class Meta:
+        verbose_name = "cohorte"
+        verbose_name_plural = "cohortes"
         ordering = ["-start_date", "name"]
 
     def __str__(self):
@@ -236,6 +256,8 @@ class Enrollment(models.Model):
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "inscription"
+        verbose_name_plural = "inscriptions"
         unique_together = [("user", "cohort")]
 
     def __str__(self):
@@ -251,6 +273,8 @@ class Unlock(models.Model):
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "accès débloqué"
+        verbose_name_plural = "accès débloqués"
         unique_together = [("user", "course")]
 
     def __str__(self):
@@ -263,6 +287,8 @@ class Progress(models.Model):
     done_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "progression"
+        verbose_name_plural = "progressions"
         unique_together = [("user", "lesson")]
 
 
@@ -274,6 +300,8 @@ class QuizAttempt(models.Model):
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "tentative de quiz"
+        verbose_name_plural = "tentatives de quiz"
         ordering = ["-created"]
 
 
@@ -295,6 +323,8 @@ class Order(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        verbose_name = "commande"
+        verbose_name_plural = "commandes"
         ordering = ["-created"]
 
     def save(self, *args, **kwargs):
@@ -313,11 +343,18 @@ class Profile(models.Model):
     LIGHT, DARK, AUTO = "light", "dark", "auto"
     THEMES = [(LIGHT, "Clair"), (DARK, "Sombre"), (AUTO, "Comme mon appareil")]
     FRENCH = "fr"
-    LANGUAGES = [(FRENCH, "Français")]
+    LANGUAGES = [(FRENCH, "Français"), ("en", "English"), ("es", "Español"), ("pt", "Português")]
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     theme = models.CharField("thème", max_length=8, choices=THEMES, default=LIGHT)
     language = models.CharField("langue", max_length=5, choices=LANGUAGES, default=FRENCH)
+    avatar = models.ImageField("photo", upload_to="avatars/", blank=True)
 
     def __str__(self):
         return f"Préférences de {self.user}"
+
+    class Meta:
+        verbose_name = "profil"
+        verbose_name_plural = "profils"
+
+

@@ -2,6 +2,23 @@
 {% block title %}Informations personnelles{% endblock %}
 {% block heading %}Informations personnelles{% endblock %}
 {% block section %}
+<section class="panel photo-panel">
+  <div class="photo-now">{% include "account/_avatar.html" with size=96 %}</div>
+  <div>
+    <h2>Ta photo</h2>
+    <p class="muted">PNG, JPG ou WebP, 2 Mo au maximum. Elle sera recadrée en carré.</p>
+    <form method="post" enctype="multipart/form-data" class="photo-form" novalidate>{% csrf_token %}
+      <input type="hidden" name="action" value="avatar">
+      <label for="{{ avatar_form.photo.id_for_label }}" class="sr-only">{{ avatar_form.photo.label }}</label>
+      {{ avatar_form.photo }}
+      {% for error in avatar_form.photo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      <button class="cta">Mettre à jour la photo</button>
+    </form>
+    {% if user.profile.avatar %}
+    <form method="post" class="photo-remove">{% csrf_token %}<input type="hidden" name="action" value="avatar_remove"><button class="link-btn">Retirer ma photo</button></form>
+    {% endif %}
+  </div>
+</section>
 <section class="panel">
   <p class="muted">Ton nom d'utilisateur est celui que tu tapes pour te connecter. Si tu le changes, utilise le nouveau la prochaine fois.</p>
   <form method="post" class="auth-form" novalidate>{% csrf_token %}

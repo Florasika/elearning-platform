@@ -1,0 +1,54 @@
+/* Interface d'administration : mêmes couleurs que le site, mais une mise en page à part (barre sombre, tableau de bord). */
+:root, html[data-theme="light"], html[data-theme="dark"] {
+  --primary: #101a3d; --secondary: #2346d6; --accent: #ffe14d;
+  --primary-fg: #fff;
+  --header-bg: #101a3d; --header-color: #e8edff; --header-branding-color: #fff; --header-link-color: #fff;
+  --breadcrumbs-bg: #2346d6; --breadcrumbs-fg: #e8edff; --breadcrumbs-link-fg: #fff;
+  --link-fg: #2346d6; --link-hover-color: #101a3d; --link-selected-fg: #101a3d;
+  --button-bg: #2346d6; --button-hover-bg: #101a3d; --default-button-bg: #101a3d; --default-button-hover-bg: #2346d6;
+  --object-tools-bg: #101a3d; --object-tools-hover-bg: #2346d6;
+  --module-header-bg: #101a3d; --module-header-color: #fff;
+}
+#header { border-bottom: 4px solid #ffe14d; }
+.adm-brand { display: inline-flex; align-items: center; gap: 10px; color: #fff !important; font-weight: 700; }
+.adm-mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 2px solid #fff; border-radius: 6px; background: #ffe14d; color: #101a3d; font: 700 1rem ui-monospace, Consolas, monospace; }
+.adm-view-site { display: inline-block; margin-right: 16px; padding: 5px 12px; border: 1px solid #5b6bb0; border-radius: 6px; color: #fff; font-size: .8rem; text-decoration: none; }
+.adm-view-site:hover { background: #ffe14d; color: #101a3d; }
+.module h2, .module caption, .inline-group h2 { background: #101a3d; }
+
+.dash { margin-bottom: 28px; }
+.dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.dash-card { padding: 14px 16px; background: var(--body-bg, #fff); border: 2px solid #101a3d; border-radius: 6px; box-shadow: 4px 4px 0 #101a3d; }
+.dash-card.alert { background: #fff7c2; box-shadow: 4px 4px 0 #2346d6; }
+.dash-value { margin: 0; font: 700 1.9rem Georgia, serif; color: var(--body-fg, #101a3d); }
+.dash-label { margin: 2px 0 0; font-weight: 700; }
+.dash-note { margin: 2px 0 0; color: var(--body-quiet-color, #47547c); font-size: .8rem; }
+.dash-cols { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+.dash-box { padding: 16px 18px; border: 2px solid #101a3d; border-radius: 6px; background: var(--body-bg, #fff); }
+.dash-box h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 14px; padding: 0; background: none; color: var(--body-fg, #101a3d); font-size: 1.05rem; }
+.dash-box h2 span { font-size: .8rem; font-weight: 400; color: var(--body-quiet-color, #47547c); }
+.dash-chart { display: flex; align-items: flex-end; gap: 6px; height: 220px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+.bar { display: block; width: 100%; max-width: 28px; border-radius: 3px 3px 0 0; background: #2346d6; }
+.bar-n { font-size: .7rem; color: var(--body-quiet-color, #47547c); }
+.bar-l { height: 14px; margin-top: 4px; font-size: .62rem; white-space: nowrap; color: transparent; }
+.bar-col:nth-child(3n+1) .bar-l { color: var(--body-quiet-color, #47547c); }
+.dash-contents { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 28px 0 0; font-size: .85rem; }
+.dash-links li { list-style: none; }
+.dash-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dash-links a { display: block; text-decoration: none !important; padding: 9px 12px; border: 2px solid #101a3d; border-radius: 6px; text-decoration: none; background: var(--body-bg, #fff); }
+.dash-links a:hover { background: #fff7c2; color: #101a3d; }
+.dash-links strong { display: block; color: var(--body-fg, #101a3d); }
+.dash-links small { text-decoration: none !important; color: var(--body-quiet-color, #47547c); }
+@media (max-width: 900px) { .dash-cols { grid-template-columns: 1fr; } }
+
+/* La page d'accueil de l'admin : le tableau de bord prend toute la largeur, le reste suit en dessous */
+body.dashboard #content { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0 30px; }
+body.dashboard #content > h1, body.dashboard #content > .dash { grid-column: 1 / -1; }
+body.dashboard #content-main, body.dashboard #content-related { float: none; width: auto; margin: 0; }
+@media (max-width: 900px) { body.dashboard #content { display: block; } }
+body.dashboard #content.colMS { margin-right: 0; max-width: none; }
+.dash-links a { padding: 10px 14px; }
+.dash-links small { display: block; line-height: 1.3; }
+.dash-links strong { line-height: 1.3; }
+body.dashboard #content { width: auto; }

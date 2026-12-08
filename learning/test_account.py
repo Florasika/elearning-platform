@@ -224,3 +224,89 @@ class MySpaceSectionsTests(TestCase):
 
     def test_old_password_address_redirects_to_security(self):
         self.assertRedirects(self.client.get(reverse("password_change")), reverse("account_security"))
+
+
+class AvatarAndLanguageTests(TestCase):
+    def setUp(self):
+        import tempfile
+        from django.test import override_settings
+        self._media = tempfile.mkdtemp()
+        self._ov = override_settings(MEDIA_ROOT=self._media)
+        self._ov.enable()
+        self.user = User.objects.create_user("lea", "lea@example.com", PW)
+        self.client.login(username="lea", password=PW)
+
+    def tearDown(self):
+        import shutil
+        self._ov.disable()
+        shutil.rmtree(self._media, ignore_errors=True)
+
+    def _png(self, size=(600, 300)):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf = BytesIO()
+        Image.new("RGB", size, "red").save(buf, "PNG")
+        return SimpleUploadedFile("moi.png", buf.getvalue(), content_type="image/png")
+
+    def test_upload_resizes_to_square_and_shows_in_menu(self):
+        from PIL import Image
+        r = self.client.post(reverse("account_profile"), {"action": "avatar", "photo": self._png()})
+        self.assertRedirects(r, reverse("account_profile"))
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(Image.open(profile.avatar.path).size, (256, 256))
+        self.assertIn('class="avatar"', self.client.get(reverse("my_space")).content.decode())
+
+    def test_default_icon_without_photo(self):
+        self.assertIn("avatar-default", self.client.get(reverse("my_space")).content.decode())
+
+    def test_fake_image_is_refused(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        fake = SimpleUploadedFile("x.png", b"pas une image", content_type="image/png")
+        r = self.client.post(reverse("account_profile"), {"action": "avatar", "photo": fake})
+        self.assertContains(r, "pas une image lisible")
+        self.assertFalse(Profile.objects.filter(user=self.user).exclude(avatar="").exists())
+
+    def test_remove_photo(self):
+        self.client.post(reverse("account_profile"), {"action": "avatar", "photo": self._png()})
+        self.client.post(reverse("account_profile"), {"action": "avatar_remove"})
+        self.assertFalse(Profile.objects.get(user=self.user).avatar)
+
+    def test_four_languages_offered_and_interface_translates(self):
+        html = self.client.get(reverse("account_preferences")).content.decode()
+        for name in ("Français", "English", "Español", "Português"):
+            self.assertIn(name, html)
+        self.client.post(reverse("account_preferences"), {"theme": "light", "language": "en"})
+        page = self.client.get(reverse("my_space")).content.decode()
+        self.assertIn('<html lang="en"', page)
+        self.assertIn("Log out", page)
+        self.assertIn("Personal information", page)
+
+    def test_visitors_stay_in_french(self):
+        self.client.logout()
+        self.assertIn("Créer un compte", self.client.get(reverse("home")).content.decode())
+
+
+class AdminDashboardTests(TestCase):
+    def test_dashboard_stats_and_shortcuts_for_admin_only(self):
+        User.objects.create_user("eleve", "e@example.com", PW)
+        admin = User.objects.create_superuser("boss", "b@example.com", PW)
+        self.client.force_login(admin)
+        html = self.client.get(reverse("admin:index")).content.decode()
+        self.assertIn("Élèves inscrits", html)
+        self.assertIn("Ajouter un cours", html)
+        self.assertIn("Ajouter une question de quiz", html)
+        self.assertIn("css/admin.css", html)
+
+    def test_user_list_shows_role_and_progress(self):
+        User.objects.create_user("eleve", "e@example.com", PW)
+        admin = User.objects.create_superuser("boss", "b@example.com", PW)
+        self.client.force_login(admin)
+        html = self.client.get(reverse("admin:auth_user_changelist")).content.decode()
+        self.assertIn("Leçons terminées", html)
+        self.assertIn("Élève", html)
+
+    def test_client_cannot_open_admin(self):
+        user = User.objects.create_user("eleve", "e@example.com", PW)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)

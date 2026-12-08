@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}" class="adm-brand"><span class="adm-mark">E</span>{{ site_header }}</a></h1>
+{% endblock %}
+{% block nav-global %}<a class="adm-view-site" href="{% url 'home' %}">Voir le site élève</a>{% endblock %}

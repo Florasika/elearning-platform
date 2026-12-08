@@ -1,5 +1,5 @@
-{% load static %}<!doctype html>
-<html lang="fr" data-theme="{{ THEME }}">
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ THEME }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,22 +8,22 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-<a class="skip" href="#contenu">Aller au contenu</a>
+<a class="skip" href="#contenu">{% trans "Aller au contenu" %}</a>
 
 <header class="site-nav">
   <div class="nav-in">
     <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">E</span>{{ SITE_NAME }}</a>
     {% with current=request.resolver_match.url_name %}
-    <nav class="nav-links" aria-label="Navigation principale">
-      <a href="{% url 'subject_list' %}"{% if current == 'subject_list' or current == 'subject' %} aria-current="page"{% endif %}>Sujets</a>
-      <a href="{% url 'roadmap' %}"{% if current == 'roadmap' %} aria-current="page"{% endif %}>Parcours</a>
+    <nav class="nav-links" aria-label="{% trans "Navigation principale" %}">
+      <a href="{% url 'subject_list' %}"{% if current == 'subject_list' or current == 'subject' %} aria-current="page"{% endif %}>{% trans "Sujets" %}</a>
+      <a href="{% url 'roadmap' %}"{% if current == 'roadmap' %} aria-current="page"{% endif %}>{% trans "Parcours" %}</a>
     </nav>
     <div class="nav-acct">
       {% if user.is_authenticated %}
-        <a class="nav-btn" href="{% url 'my_space' %}">Mon espace</a>
+        <a class="nav-btn" href="{% url 'my_space' %}">{% trans "Mon espace" %}</a>
       {% else %}
-        <a href="{% url 'login' %}">Connexion</a>
-        <a class="nav-btn" href="{% url 'signup' %}">Créer un compte</a>
+        <a href="{% url 'login' %}">{% trans "Connexion" %}</a>
+        <a class="nav-btn" href="{% url 'signup' %}">{% trans "Créer un compte" %}</a>
       {% endif %}
     </div>
     {% endwith %}
@@ -41,54 +41,54 @@
   <div class="foot-in">
     <div>
       <p class="foot-brand">{{ SITE_NAME }}</p>
-      <p class="foot-about">Apprendre la data et le développement avec des leçons courtes et de vrais mini-projets.</p>
+      <p class="foot-about">{% trans "Apprendre la data et le développement avec des leçons courtes et de vrais mini-projets." %}</p>
     </div>
     <div>
-      <h2>Apprendre</h2>
+      <h2>{% trans "Apprendre" %}</h2>
       <ul>
-        <li><a href="{% url 'subject_list' %}">Tous les sujets</a></li>
-        <li><a href="{% url 'roadmap' %}">Les parcours</a></li>
-        {% if DISCORD_INVITE_URL %}<li><a href="{{ DISCORD_INVITE_URL }}">Rejoindre le Discord</a></li>{% endif %}
+        <li><a href="{% url 'subject_list' %}">{% trans "Tous les sujets" %}</a></li>
+        <li><a href="{% url 'roadmap' %}">{% trans "Les parcours" %}</a></li>
+        {% if DISCORD_INVITE_URL %}<li><a href="{{ DISCORD_INVITE_URL }}">{% trans "Rejoindre le Discord" %}</a></li>{% endif %}
       </ul>
     </div>
     <div>
-      <h2>Mon compte</h2>
+      <h2>{% trans "Mon compte" %}</h2>
       <ul>
         {% if user.is_authenticated %}
-          <li><a href="{% url 'my_space' %}">Mon espace</a></li>
-          <li><a href="{% url 'account_security' %}">Sécurité</a></li>
+          <li><a href="{% url 'my_space' %}">{% trans "Mon espace" %}</a></li>
+          <li><a href="{% url 'account_security' %}">{% trans "Sécurité" %}</a></li>
         {% else %}
-          <li><a href="{% url 'login' %}">Connexion</a></li>
-          <li><a href="{% url 'signup' %}">Créer un compte</a></li>
-          <li><a href="{% url 'password_reset' %}">Mot de passe oublié</a></li>
+          <li><a href="{% url 'login' %}">{% trans "Connexion" %}</a></li>
+          <li><a href="{% url 'signup' %}">{% trans "Créer un compte" %}</a></li>
+          <li><a href="{% url 'password_reset' %}">{% trans "Mot de passe oublié" %}</a></li>
         {% endif %}
       </ul>
     </div>
     <div>
-      <h2>Informations</h2>
+      <h2>{% trans "Informations" %}</h2>
       <ul>
-        <li><a href="{% url 'cookies' %}">Confidentialité et cookies</a></li>
-        <li><a href="{% url 'cookies' %}#choix">Gérer mes cookies</a></li>
+        <li><a href="{% url 'cookies' %}">{% trans "Confidentialité et cookies" %}</a></li>
+        <li><a href="{% url 'cookies' %}#choix">{% trans "Gérer mes cookies" %}</a></li>
       </ul>
     </div>
   </div>
-  <div class="foot-bottom"><p>© {% now "Y" %} {{ SITE_NAME }}. Tous droits réservés.</p></div>
+  <div class="foot-bottom"><p>© {% now "Y" %} {{ SITE_NAME }}. {% trans "Tous droits réservés." %}</p></div>
 </footer>
 
 {% if not COOKIE_CHOICE %}
 <section class="cookie-bar" aria-labelledby="cookie-title">
-  <h2 id="cookie-title">Les cookies sur ce site</h2>
-  <p>Des cookies nécessaires gardent ta session et protègent les formulaires. Les cookies optionnels permettent d'afficher les vidéos YouTube dans les leçons. Tu choisis.</p>
+  <h2 id="cookie-title">{% trans "Les cookies sur ce site" %}</h2>
+  <p>{% trans "Des cookies nécessaires gardent ta session et protègent les formulaires. Les cookies optionnels permettent d'afficher les vidéos YouTube dans les leçons. Tu choisis." %}</p>
   <div class="cookie-actions">
     <form method="post" action="{% url 'cookies' %}">{% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button class="nav-btn" name="choice" value="all">Tout accepter</button>
+      <button class="nav-btn" name="choice" value="all">{% trans "Tout accepter" %}</button>
     </form>
     <form method="post" action="{% url 'cookies' %}">{% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button class="nav-btn ghost" name="choice" value="essential">Refuser les optionnels</button>
+      <button class="nav-btn ghost" name="choice" value="essential">{% trans "Refuser les optionnels" %}</button>
     </form>
-    <a href="{% url 'cookies' %}">En savoir plus</a>
+    <a href="{% url 'cookies' %}">{% trans "En savoir plus" %}</a>
   </div>
 </section>
 {% endif %}

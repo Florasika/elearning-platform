@@ -31,8 +31,8 @@
       </ul>
     </div>
 
-    <figure class="hero-page" aria-label="Exemple de leçon : analyser un fichier de ventes avec Python">
-      <div class="notebook">
+    <figure class="collage" aria-label="Aperçu de ce que tu fais sur le site : un notebook Python, son graphique, un projet validé et un terminal Linux">
+      <div class="c-card c-notebook">
         <div class="notebook-bar"><span>Python, cours 1</span><span>Analyse de ventes</span></div>
         <div class="cell">
           <span class="cell-label">In [1]</span>
@@ -46,14 +46,37 @@ ventes.groupby(<span class="str">"produit"</span>)[<span class="str">"montant"</
 <pre><code>produit
 Haricot     96750
 Maïs       129200
-Riz        184500
-Name: montant, dtype: int64</code></pre>
+Riz        184500</code></pre>
         </div>
       </div>
-      <figcaption class="note">
-        <svg viewBox="0 0 60 40" width="52" height="34" aria-hidden="true" focusable="false"><path d="M52 36 C 40 34, 14 30, 10 8 M10 8 L4 18 M10 8 L19 14"/></svg>
-        Ton premier mini-projet, et il est gratuit
-      </figcaption>
+
+      <div class="c-card c-chart">
+        <p class="c-title">Montant par produit</p>
+        <svg viewBox="0 0 220 130" role="img" aria-label="Diagramme en barres : Riz 184 500, Maïs 129 200, Haricot 96 750">
+          <line class="axis" x1="10" y1="104" x2="212" y2="104"/>
+          <rect class="bar b1" x="24" y="60" width="40" height="44" rx="3"/>
+          <rect class="bar b2" x="88" y="42" width="40" height="62" rx="3"/>
+          <rect class="bar b3" x="152" y="10" width="40" height="94" rx="3"/>
+          <text class="lbl" x="44" y="120" text-anchor="middle">Haricot</text>
+          <text class="lbl" x="108" y="120" text-anchor="middle">Maïs</text>
+          <text class="lbl" x="172" y="120" text-anchor="middle">Riz</text>
+        </svg>
+      </div>
+
+      <div class="c-card c-check">
+        <p class="c-title"><span class="ok-dot" aria-hidden="true">✓</span> Projet validé</p>
+        <ul>
+          <li>read_csv utilisé</li>
+          <li>groupby utilisé</li>
+          <li>describe() utilisé</li>
+        </ul>
+      </div>
+
+      <div class="c-card c-term">
+        <p><span class="prompt">eleve@pc:~$</span> ls projets</p>
+        <p>ventes.csv  clients.csv</p>
+        <p><span class="prompt">eleve@pc:~$</span> <span class="caret"></span></p>
+      </div>
     </figure>
   </div>
 </section>
@@ -61,8 +84,13 @@ Name: montant, dtype: int64</code></pre>
 {# ---------- 2. Sommaire des sujets ---------- #}
 <section class="section" id="sujets">
   <div class="wrap">
-    <h2>Choisis ton sujet</h2>
-    <p class="section-lead">Chaque sujet est découpé en 5 cours courts. Les deux premiers sont gratuits.</p>
+    <div class="sec-head">
+      <div>
+        <h2>Choisis ton sujet</h2>
+        <p class="section-lead">Chaque sujet est découpé en 5 cours courts. Les deux premiers sont gratuits.</p>
+      </div>
+      <a class="cta ghost" href="{% url 'subject_list' %}">Voir tous les sujets</a>
+    </div>
 
     <ul class="tiles">
       {% for t in tiles %}
@@ -78,51 +106,59 @@ Name: montant, dtype: int64</code></pre>
         </li>
       {% endfor %}
     </ul>
-    <p class="cta-row more">
-      <a class="cta ghost" href="{% url 'subject_list' %}">Voir tous les sujets ({{ n_subjects }})</a>
-    </p>
   </div>
 </section>
 
 {# ---------- 3. Deux façons d'apprendre ---------- #}
 <section class="section tinted" id="modes">
   <div class="wrap">
-    <h2>Deux façons d'apprendre</h2>
-    <div class="modes">
-      <article class="mode">
-        <h3>En autonomie</h3>
-        <p>Tu avances quand tu veux, avec les mêmes cours que tout le monde.</p>
-        <ul>
-          <li>Les deux premiers cours de chaque sujet sont gratuits.</li>
-          <li>Chaque cours se termine par un quiz corrigé tout de suite.</li>
-          <li>Les cours suivants se débloquent un par un.</li>
+    <div class="sec-head">
+      <div>
+        <h2>Deux façons d'apprendre</h2>
+        <p class="section-lead">Les mêmes cours dans les deux cas. Ce qui change, c'est le rythme et l'accompagnement.</p>
+      </div>
+    </div>
+    <div class="ways">
+      <article class="way way-solo">
+        <header class="way-top">
+          <span class="way-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>En autonomie</span>
+          <span class="way-tag">Gratuit pour commencer</span>
+        </header>
+        <h3>Tu avances quand tu veux</h3>
+        <p>Pas de calendrier à suivre : tu ouvres un cours, tu fais le quiz, tu passes au suivant.</p>
+        <ul class="ticks">
+          <li>Les deux premiers cours de chaque sujet sont gratuits</li>
+          <li>Un quiz corrigé tout de suite à la fin de chaque cours</li>
+          <li>Les cours suivants se débloquent un par un</li>
         </ul>
-        {% if user.is_authenticated %}
-          <a class="cta ghost" href="{% url 'subject_list' %}">Voir tous les sujets</a>
-        {% else %}
-          <a class="cta ghost" href="{% url 'signup' %}">Créer mon compte gratuit</a>
-        {% endif %}
+        <p class="way-foot">
+          {% if user.is_authenticated %}<a class="cta ghost" href="{% url 'subject_list' %}">Voir tous les sujets</a>
+          {% else %}<a class="cta ghost" href="{% url 'signup' %}">Créer mon compte gratuit</a>{% endif %}
+        </p>
       </article>
 
-      <article class="mode mode-cohort">
-        <h3>En cohorte avec suivi</h3>
-        <p>Tu apprends avec un petit groupe, au même rythme, avec quelqu'un pour répondre à tes questions.</p>
-        <ul>
-          <li>{{ stats.capacity }} personnes maximum par groupe.</li>
-          <li>Un rythme commun et un suivi de tes mini-projets.</li>
-          <li>Les échanges se font sur Discord.</li>
+      <article class="way way-group">
+        <header class="way-top">
+          <span class="way-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 14c3.3 0 6 2.5 6 6"/></svg>En cohorte avec suivi</span>
+          <span class="way-tag hot">Places limitées</span>
+        </header>
+        <h3>Tu apprends avec un groupe</h3>
+        <p>Un petit groupe, un rythme commun, et quelqu'un pour répondre à tes questions.</p>
+        <ul class="ticks">
+          <li>{{ stats.capacity }} personnes maximum par groupe</li>
+          <li>Un suivi de tes mini-projets</li>
+          <li>Les échanges se font sur Discord</li>
         </ul>
-        {% for c in cohorts|slice:":2" %}
-          <p class="seats {% if c.is_full %}full{% endif %}">
-            <strong>{{ c.name }}</strong> :
-            {% if c.is_full %}complet{% else %}{{ c.seats_left }} place{{ c.seats_left|pluralize }} sur {{ c.capacity }}{% endif %}
-            {% if c.start_date %}, début le {{ c.start_date|date:"j F" }}{% endif %}
-          </p>
-        {% empty %}
-          <p class="seats">La prochaine cohorte sera annoncée bientôt.</p>
-        {% endfor %}
-        {% if cohorts %}
-          <a class="cta" href="{% url 'subject' cohorts.0.subject.slug %}">Voir la cohorte</a>
+        {% if cohort %}
+          <div class="meter" role="img" aria-label="{{ cohort.seats_left }} place{{ cohort.seats_left|pluralize }} libre{{ cohort.seats_left|pluralize }} sur {{ cohort.capacity }}">
+            <div class="pips" aria-hidden="true">{% for taken in pips %}<span class="pip{% if taken %} taken{% endif %}"></span>{% endfor %}</div>
+            <p><strong>{{ cohort.name }}</strong>
+              {% if cohort.is_full %}: complet{% else %}: {{ cohort.seats_left }} place{{ cohort.seats_left|pluralize }} sur {{ cohort.capacity }}{% endif %}
+              {% if cohort.start_date %}, début le {{ cohort.start_date|date:"j F" }}{% endif %}</p>
+          </div>
+          <p class="way-foot"><a class="cta" href="{% url 'subject' cohort.subject.slug %}">Voir la cohorte</a></p>
+        {% else %}
+          <div class="meter"><p>La prochaine cohorte sera annoncée bientôt.</p></div>
         {% endif %}
       </article>
     </div>
@@ -130,14 +166,39 @@ Name: montant, dtype: int64</code></pre>
 </section>
 
 {# ---------- 5. Le chemin, dans l'ordre ---------- #}
-<section class="section tinted" id="comment">
+<section class="section" id="comment">
   <div class="wrap">
-    <h2>Comment ça se passe</h2>
-    <ol class="steps">
-      <li><h3>Crée ton compte</h3><p>C'est gratuit. Il te faut un nom d'utilisateur, une adresse e-mail et un mot de passe.</p></li>
-      <li><h3>Suis les deux premiers cours</h3><p>Des leçons en vidéo et en texte, avec un quiz à la fin.</p></li>
-      <li><h3>Fais les mini-projets</h3><p>Tu travailles sur de vraies données et tu compares avec le corrigé.</p></li>
-      <li><h3>Débloque la suite</h3><p>Passe aux cours suivants, ou rejoins une cohorte pour apprendre en groupe avec un suivi.</p></li>
+    <div class="sec-head">
+      <div>
+        <h2>Comment ça se passe</h2>
+        <p class="section-lead">Quatre étapes, dans l'ordre. Tu peux t'arrêter après chacune et reprendre plus tard.</p>
+      </div>
+    </div>
+    <ol class="journey">
+      <li class="stop">
+        <span class="stop-icon i1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M16 11h6"/></svg></span>
+        <p class="stop-n">Étape 1</p>
+        <h3>Crée ton compte</h3>
+        <p>C'est gratuit. Il te faut un nom d'utilisateur, une adresse e-mail et un mot de passe.</p>
+      </li>
+      <li class="stop">
+        <span class="stop-icon i2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 6v14"/></svg></span>
+        <p class="stop-n">Étape 2</p>
+        <h3>Suis les deux premiers cours</h3>
+        <p>Des leçons en vidéo et en texte, avec un quiz corrigé à la fin.</p>
+      </li>
+      <li class="stop">
+        <span class="stop-icon i3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></span>
+        <p class="stop-n">Étape 3</p>
+        <h3>Fais les mini-projets</h3>
+        <p>Tu travailles sur de vraies données, puis tu déposes ton travail pour le faire corriger.</p>
+      </li>
+      <li class="stop">
+        <span class="stop-icon i4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-1.9"/></svg></span>
+        <p class="stop-n">Étape 4</p>
+        <h3>Débloque la suite</h3>
+        <p>Passe aux cours suivants, ou rejoins une cohorte pour apprendre en groupe avec un suivi.</p>
+      </li>
     </ol>
   </div>
 </section>

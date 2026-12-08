@@ -256,3 +256,20 @@ main.page {
   .page .wrap.account { grid-template-columns: 1fr; }
   .page .account-menu { position: static; }
 }
+
+/* ---------- Photo de profil ---------- */
+.page .avatar { flex: none; width: 56px; height: 56px; border: 2px solid var(--edge); border-radius: 50%; object-fit: cover; background: var(--note-blue); box-shadow: 2px 2px 0 var(--edge); }
+.page .avatar-default { display: grid; place-items: center; }
+.page .avatar-default svg { width: 60%; height: 60%; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+.page .who { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.page .who .avatar { width: 44px; height: 44px; }
+.page .who-name { margin: 0; }
+.page .photo-panel { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+.page .photo-panel h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.page .photo-panel .avatar { width: 96px; height: 96px; }
+.page .photo-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.page .photo-form input[type=file] { max-width: 100%; font: inherit; color: var(--ink); }
+.page .photo-form .error { flex-basis: 100%; margin: 0; color: var(--bad); font-weight: 600; }
+.page .photo-remove { margin-top: 10px; }
+.page .link-btn { background: none; border: 0; padding: 0; color: var(--bad); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

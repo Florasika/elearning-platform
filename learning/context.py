@@ -13,5 +13,6 @@ def site(request):
         "DISCORD_INVITE_URL": settings.DISCORD_INVITE_URL,
         "SITE_NAME": settings.SITE_NAME,
         "THEME": theme,
+        "LANGUAGE_CODE": getattr(request, "LANGUAGE_CODE", "fr"),
         "COOKIE_CHOICE": request.COOKIES.get(settings.COOKIE_CONSENT_NAME),
     }

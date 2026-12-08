@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from django.utils import timezone
 
 from . import grading, payments, security
-from .forms import (ClientAuthenticationForm, PreferencesForm, ProfileForm, SignupForm,
+from .forms import (AvatarForm, ClientAuthenticationForm, PreferencesForm, ProfileForm, SignupForm,
                     TuPasswordChangeForm)
 from .ui import PARCOURS, badge_for, group_for
 from .models import (Cohort, CohortFull, Course, Enrollment, Lesson, Order, Progress, Project,
@@ -68,8 +68,13 @@ def home(request):
                                       number__lte=settings.FREE_COURSES_PER_SUBJECT).count(),
         "capacity": settings.DEFAULT_COHORT_CAPACITY,
     }
+    cohort = cohorts.first()
+    pips = []
+    if cohort:
+        taken = min(cohort.seats_taken, cohort.capacity)
+        pips = [True] * taken + [False] * (cohort.capacity - taken)
     return render(request, "learning/home.html", {
-        "tiles": featured, "n_subjects": len(tiles), "cohorts": cohorts, "stats": stats,
+        "tiles": featured, "n_subjects": len(tiles), "cohort": cohort, "pips": pips, "stats": stats,
     })
 
 
@@ -510,13 +515,27 @@ def _account(request, template, active, **context):
 
 @login_required
 def account_profile(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if request.method == "POST" and request.POST.get("action") in ("avatar", "avatar_remove"):
+        avatar_form = AvatarForm(request.POST, request.FILES) if request.POST["action"] == "avatar" else AvatarForm()
+        if request.POST["action"] == "avatar_remove":
+            if profile.avatar:
+                profile.avatar.delete(save=True)
+            messages.success(request, "Ta photo a été retirée.")
+            return redirect("account_profile")
+        if avatar_form.is_valid():
+            avatar_form.save(profile)
+            messages.success(request, "Ta photo est à jour.")
+            return redirect("account_profile")
+        form = ProfileForm(instance=User.objects.get(pk=request.user.pk))
+        return _account(request, "account/profile.html", "account_profile", form=form, avatar_form=avatar_form)
     user = User.objects.get(pk=request.user.pk)  # copie : la barre du haut garde l'ancien nom tant que ce n'est pas validé
     form = ProfileForm(request.POST or None, instance=user)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Tes informations sont à jour.")
         return redirect("account_profile")
-    return _account(request, "account/profile.html", "account_profile", form=form)
+    return _account(request, "account/profile.html", "account_profile", form=form, avatar_form=AvatarForm())
 
 
 @login_required
