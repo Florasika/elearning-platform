@@ -8,5 +8,6 @@
   <input type="hidden" name="next" value="{{ next }}">
   <button class="auth-submit">Se connecter</button>
 </form>
+<p class="auth-alt"><a href="{% url 'password_reset' %}">Mot de passe oublié ?</a></p>
 <p class="auth-alt">Pas encore de compte ? <a href="{% url 'signup' %}">Crée-le, c'est gratuit</a></p>
 {% endblock %}

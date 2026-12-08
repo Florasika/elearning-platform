@@ -1,15 +1,26 @@
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path, reverse_lazy
+from django.views.generic import RedirectView
 
-from learning.views import ThrottledLoginView
+from learning.forms import TuSetPasswordForm
+from learning.views import ThrottledLoginView, ThrottledPasswordResetView
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),
     path("connexion/", ThrottledLoginView.as_view(), name="login"),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
-    path("mot-de-passe/", auth_views.PasswordChangeView.as_view(
-        success_url=reverse_lazy("password_change_done")), name="password_change"),
-    path("mot-de-passe/ok/", auth_views.PasswordChangeDoneView.as_view(), name="password_change_done"),
+    # Changer son mot de passe se fait maintenant dans Mon espace > Sécurité
+    path("mot-de-passe/", RedirectView.as_view(pattern_name="account_security"), name="password_change"),
+    # Mot de passe oublié
+    path("mot-de-passe-oublie/", ThrottledPasswordResetView.as_view(), name="password_reset"),
+    path("mot-de-passe-oublie/envoye/", auth_views.PasswordResetDoneView.as_view(
+        template_name="registration/password_reset_done.html"), name="password_reset_done"),
+    path("mot-de-passe-oublie/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
+        template_name="registration/password_reset_confirm.html", form_class=TuSetPasswordForm,
+        success_url=reverse_lazy("password_reset_complete")), name="password_reset_confirm"),
+    path("mot-de-passe-oublie/termine/", auth_views.PasswordResetCompleteView.as_view(
+        template_name="registration/password_reset_complete.html"), name="password_reset_complete"),
     path("", include("learning.urls")),
 ]

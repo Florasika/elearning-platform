@@ -355,7 +355,7 @@ class PaymentTests(TestCase):
         order = Order.objects.get()
         html = self.client.get(reverse("payment_page", args=[order.reference])).content.decode()
         self.assertNotIn('style="', html)
-        self.assertNotIn("<form", html.split('class="panel pay"')[1])  # lien, pas de formulaire vers l'extérieur
+        self.assertNotIn("<form", html.split('class="panel pay"')[1].split("</section>")[0])  # lien, pas de formulaire vers l'extérieur
 
     def test_api_requests_are_built_as_paypal_expects(self):
         """On vérifie la forme de la demande envoyée à PayPal sans rien envoyer."""

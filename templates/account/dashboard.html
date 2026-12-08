@@ -1,10 +1,8 @@
-{% extends "page_base.html" %}
+{% extends "account/base.html" %}
 {% load learning_tags %}
 {% block title %}Mon espace{% endblock %}
-{% block content %}
-<div class="wrap">
-  <h1>Mon espace</h1>
-
+{% block heading %}Tableau de bord{% endblock %}
+{% block section %}
   {% if resume %}
     <section class="resume g-{{ resume.course.subject|group }}">
       <p class="muted">Reprendre là où tu t'es arrêté</p>
@@ -55,5 +53,4 @@
     <h2>Cours débloqués</h2>
     <ul class="plain-list">{% for u in unlocked %}<li><a href="{{ u.course.get_absolute_url }}">{{ u.course.subject.name }}, cours {{ u.course.number }} : {{ u.course.title }}</a></li>{% endfor %}</ul>
   {% endif %}
-</div>
 {% endblock %}

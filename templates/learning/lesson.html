@@ -23,7 +23,18 @@
     </header>
 
     {% if lesson.embed_url %}
-      <div class="video"><iframe src="{{ lesson.embed_url }}" title="{{ lesson.title }}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      {% if COOKIE_CHOICE == "all" %}
+        <div class="video"><iframe src="{{ lesson.embed_url }}" title="{{ lesson.title }}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      {% else %}
+        <div class="video-off">
+          <p><strong>Cette leçon a une vidéo hébergée par YouTube.</strong></p>
+          <p class="muted">Pour l'afficher ici, accepte les cookies optionnels. Tu peux aussi la regarder directement sur YouTube.</p>
+          <p class="cta-row">
+            <a class="cta" href="{% url 'cookies' %}#choix">Choisir mes cookies</a>
+            <a class="cta ghost" href="{{ lesson.video_url }}" rel="noopener noreferrer" target="_blank">Ouvrir sur YouTube</a>
+          </p>
+        </div>
+      {% endif %}
     {% endif %}
     <article class="prose">{{ lesson.body|markdown }}</article>
 

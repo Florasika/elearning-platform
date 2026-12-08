@@ -1,0 +1,10 @@
+{% extends "page_base.html" %}
+{% block title %}Accès refusé{% endblock %}
+{% block content %}
+<div class="wrap narrow notice">
+  <p class="big-code">403</p>
+  <h1>Tu n'as pas accès à cette page</h1>
+  <p class="lead">Si tu penses que c'est une erreur, reconnecte-toi et réessaie.</p>
+  <p class="cta-row"><a class="cta" href="{% url 'home' %}">Retour à l'accueil</a><a class="cta ghost" href="{% url 'login' %}">Se connecter</a></p>
+</div>
+{% endblock %}

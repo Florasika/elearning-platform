@@ -1,0 +1,13 @@
+{% extends "account/base.html" %}
+{% block title %}Informations personnelles{% endblock %}
+{% block heading %}Informations personnelles{% endblock %}
+{% block section %}
+<section class="panel">
+  <p class="muted">Ton nom d'utilisateur est celui que tu tapes pour te connecter. Si tu le changes, utilise le nouveau la prochaine fois.</p>
+  <form method="post" class="auth-form" novalidate>{% csrf_token %}
+    {% include "registration/_fields.html" %}
+    <button class="cta">Enregistrer</button>
+  </form>
+</section>
+<p class="muted">Membre depuis le {{ user.date_joined|date:"j F Y" }}.</p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "page_base.html" %}
+{% block title %}Page introuvable{% endblock %}
+{% block content %}
+<div class="wrap narrow notice">
+  <p class="big-code">404</p>
+  <h1>Cette page n'existe pas</h1>
+  <p class="lead">L'adresse est peut-être mal écrite, ou la page a été déplacée.</p>
+  <p class="cta-row"><a class="cta" href="{% url 'home' %}">Retour à l'accueil</a><a class="cta ghost" href="{% url 'subject_list' %}">Voir les sujets</a></p>
+</div>
+{% endblock %}

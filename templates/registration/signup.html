@@ -1,7 +1,7 @@
 {% extends "auth_base.html" %}
 {% block title %}Créer un compte{% endblock %}
 {% block heading %}Crée ton compte{% endblock %}
-{% block lead %}Un nom d'utilisateur et un mot de passe suffisent. C'est gratuit.{% endblock %}
+{% block lead %}Un nom d'utilisateur, une adresse e-mail et un mot de passe. C'est gratuit.{% endblock %}
 {% block card %}
 <form method="post" class="auth-form" novalidate>{% csrf_token %}
   {% include "registration/_fields.html" %}

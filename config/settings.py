@@ -148,3 +148,22 @@ FEDAPAY_ENV = os.environ.get("FEDAPAY_ENV", "sandbox")
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
 MAX_NOTEBOOK_BYTES = 2 * 1024 * 1024
 SUBMISSIONS_MAX_PER_HOUR = 20
+
+SITE_NAME = "Elearning"
+COOKIE_CONSENT_NAME = "cookie_choice"
+COOKIE_CONSENT_MAX_AGE = 60 * 60 * 24 * 182
+ADMIN_URL = os.environ.get("DJANGO_ADMIN_URL", "admin/")
+PASSWORD_RESET_TIMEOUT = 60 * 60
+PASSWORD_RESET_MAX_PER_HOUR = 5
+FEATURED_SUBJECTS = ["python", "sql", "excel", "linux"]
+FEATURED_COUNT = 4
+if os.environ.get("EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ["EMAIL_HOST"]
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Elearning <no-reply@localhost>")

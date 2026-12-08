@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.utils.cache import patch_cache_control
 
 # Tout vient du site lui-même, sauf les vidéos YouTube (domaine sans cookies publicitaires).
@@ -21,7 +22,7 @@ class SecurityHeadersMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         # L'admin Django utilise des scripts et styles en ligne : on ne lui applique pas la CSP.
-        if not request.path.startswith("/admin/"):
+        if not request.path.startswith("/" + settings.ADMIN_URL):
             response.setdefault("Content-Security-Policy", CSP)
         response.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         # Une page vue connecté ne doit pas rester dans le cache d'un proxy partagé.

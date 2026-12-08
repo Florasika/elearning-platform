@@ -1,0 +1,48 @@
+{% extends "page_base.html" %}
+{% block title %}Confidentialité et cookies{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Confidentialité et cookies</h1>
+  <p class="lead">Ce que le site garde sur toi, à quoi servent les cookies, et comment changer d'avis.</p>
+
+  <section class="panel">
+    <h2 class="plain">Ce que nous gardons</h2>
+    <ul class="plain-list">
+      <li>Ton nom d'utilisateur, ton adresse e-mail et ton mot de passe (stocké sous forme chiffrée, personne ne peut le relire).</li>
+      <li>Ta progression : leçons terminées, résultats des quiz, projets rendus.</li>
+      <li>Tes achats de cours. Le paiement se fait chez PayPal : le numéro de ta carte ne passe jamais par ce site.</li>
+    </ul>
+    <p class="muted">Nous n'utilisons ni publicité ni outil de mesure d'audience. Tu peux corriger tes informations dans <a href="{% url 'account_profile' %}">Mon espace</a>.{% if DISCORD_INVITE_URL %} Pour faire supprimer ton compte, écris-nous sur le <a href="{{ DISCORD_INVITE_URL }}">Discord</a>.{% endif %}</p>
+  </section>
+
+  <section class="panel">
+    <h2 class="plain">Les cookies utilisés</h2>
+    <div class="table-wrap">
+      <table class="cookie-table">
+        <thead><tr><th scope="col">Cookie</th><th scope="col">Pourquoi</th><th scope="col">Durée</th><th scope="col">Type</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">sessionid</th><td>Te garder connecté</td><td>7 jours</td><td>Nécessaire</td></tr>
+          <tr><th scope="row">csrftoken</th><td>Protéger les formulaires</td><td>1 an</td><td>Nécessaire</td></tr>
+          <tr><th scope="row">cookie_choice</th><td>Retenir ton choix sur cette page</td><td>6 mois</td><td>Nécessaire</td></tr>
+          <tr><th scope="row">YouTube</th><td>Afficher les vidéos des leçons, hébergées par YouTube</td><td>Défini par YouTube</td><td>Optionnel</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Sans ton accord pour les cookies optionnels, les vidéos ne se chargent pas : à la place, la leçon te propose un lien pour la regarder sur YouTube.</p>
+  </section>
+
+  <section class="panel" id="choix">
+    <h2 class="plain">Mon choix</h2>
+    <p>
+      {% if COOKIE_CHOICE == "all" %}Tu as accepté les cookies optionnels.
+      {% elif COOKIE_CHOICE == "essential" %}Tu as refusé les cookies optionnels.
+      {% else %}Tu n'as pas encore choisi.{% endif %}
+    </p>
+    <form method="post" action="{% url 'cookies' %}" class="cta-row">{% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'cookies' %}#choix">
+      <button class="cta" name="choice" value="all">Tout accepter</button>
+      <button class="cta ghost" name="choice" value="essential">Refuser les optionnels</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -17,17 +17,17 @@
       <p class="cta-row">
         {% if user.is_authenticated %}
           <a class="cta" href="#sujets">Choisir un sujet</a>
-          <a class="cta ghost" href="#cours-gratuits">Voir les cours gratuits</a>
+          <a class="cta ghost" href="{% url 'subject_list' %}">Voir tous les sujets</a>
         {% else %}
           <a class="cta" href="{% url 'signup' %}">Créer mon compte gratuit</a>
           <a class="cta ghost" href="{% url 'login' %}">Se connecter</a>
         {% endif %}
       </p>
 
-      <ul class="facts">
-        <li><strong>{{ stats.courses }}</strong> cours en ligne</li>
-        <li><strong>{{ stats.free }}</strong> gratuits</li>
-        <li><strong>{{ stats.capacity }}</strong> places par cohorte</li>
+      <ul class="stats" aria-label="Le site en chiffres">
+        <li><strong>{{ stats.courses }}</strong><span>cours en ligne</span></li>
+        <li><strong>{{ stats.free }}</strong><span>cours gratuits</span></li>
+        <li><strong>{{ stats.capacity }}</strong><span>places par cohorte</span></li>
       </ul>
     </div>
 
@@ -64,15 +64,6 @@ Name: montant, dtype: int64</code></pre>
     <h2>Choisis ton sujet</h2>
     <p class="section-lead">Chaque sujet est découpé en 5 cours courts. Les deux premiers sont gratuits.</p>
 
-    {# Filtres sans JavaScript : un bouton radio caché par onglet, le CSS fait le tri #}
-    <input class="pick" type="radio" name="filtre" id="f-all" checked>
-    {% for key, title in tabs %}<input class="pick" type="radio" name="filtre" id="f-{{ key }}">{% endfor %}
-
-    <div class="tabs" role="group" aria-label="Filtrer par famille de sujets">
-      <label for="f-all">Tous</label>
-      {% for key, title in tabs %}<label for="f-{{ key }}">{{ title }}</label>{% endfor %}
-    </div>
-
     <ul class="tiles">
       {% for t in tiles %}
         <li class="tile g-{{ t.group }}">
@@ -87,6 +78,9 @@ Name: montant, dtype: int64</code></pre>
         </li>
       {% endfor %}
     </ul>
+    <p class="cta-row more">
+      <a class="cta ghost" href="{% url 'subject_list' %}">Voir tous les sujets ({{ n_subjects }})</a>
+    </p>
   </div>
 </section>
 
@@ -104,7 +98,7 @@ Name: montant, dtype: int64</code></pre>
           <li>Les cours suivants se débloquent un par un.</li>
         </ul>
         {% if user.is_authenticated %}
-          <a class="cta ghost" href="#cours-gratuits">Voir les cours gratuits</a>
+          <a class="cta ghost" href="{% url 'subject_list' %}">Voir tous les sujets</a>
         {% else %}
           <a class="cta ghost" href="{% url 'signup' %}">Créer mon compte gratuit</a>
         {% endif %}
@@ -135,36 +129,12 @@ Name: montant, dtype: int64</code></pre>
   </div>
 </section>
 
-{# ---------- 4. Cours gratuits ---------- #}
-<section class="section" id="cours-gratuits">
-  <div class="wrap">
-    <h2>Commence par un cours gratuit</h2>
-    <p class="section-lead">
-      {% if user.is_authenticated %}Clique sur un cours pour l'ouvrir.{% else %}Un compte gratuit suffit pour suivre ces cours.{% endif %}
-    </p>
-    <ul class="ruled">
-      {% for c in free_courses %}
-        <li>
-          <a class="row" href="{{ c.get_absolute_url }}">
-            <span class="row-subject">{{ c.subject.name }}</span>
-            <span class="row-title">Cours {{ c.number }} : {{ c.title }}</span>
-            <span class="row-meta">{{ c.n_lessons }} leçon{{ c.n_lessons|pluralize }}, {{ c.n_projects }} mini-projet{{ c.n_projects|pluralize }}</span>
-            <span class="stamp">Gratuit</span>
-          </a>
-        </li>
-      {% empty %}
-        <li class="empty">Les premiers cours arrivent bientôt.</li>
-      {% endfor %}
-    </ul>
-  </div>
-</section>
-
 {# ---------- 5. Le chemin, dans l'ordre ---------- #}
 <section class="section tinted" id="comment">
   <div class="wrap">
     <h2>Comment ça se passe</h2>
     <ol class="steps">
-      <li><h3>Crée ton compte</h3><p>C'est gratuit et il ne te faut qu'un nom d'utilisateur et un mot de passe.</p></li>
+      <li><h3>Crée ton compte</h3><p>C'est gratuit. Il te faut un nom d'utilisateur, une adresse e-mail et un mot de passe.</p></li>
       <li><h3>Suis les deux premiers cours</h3><p>Des leçons en vidéo et en texte, avec un quiz à la fin.</p></li>
       <li><h3>Fais les mini-projets</h3><p>Tu travailles sur de vraies données et tu compares avec le corrigé.</p></li>
       <li><h3>Débloque la suite</h3><p>Passe aux cours suivants, ou rejoins une cohorte pour apprendre en groupe avec un suivi.</p></li>
@@ -175,7 +145,7 @@ Name: montant, dtype: int64</code></pre>
 {# ---------- 6. Dernier appel ---------- #}
 <section class="closing">
   <div class="wrap closing-grid">
-    <h2>Le premier cours est gratuit.</h2>
+    <h2>Les deux premiers cours de chaque sujet sont gratuits.</h2>
     <p class="cta-row">
       {% if user.is_authenticated %}
         <a class="cta on-dark" href="#sujets">Choisir un sujet</a>

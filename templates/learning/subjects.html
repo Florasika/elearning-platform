@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tous les sujets{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <h1 class="page-title">Tous les sujets</h1>
+    <p class="section-lead">Chaque sujet est découpé en 5 cours courts. Les deux premiers sont gratuits, les suivants se débloquent un par un.</p>
+
+    {# Filtres sans JavaScript : un bouton radio caché par onglet, le CSS fait le tri #}
+    <input class="pick" type="radio" name="filtre" id="f-all" checked>
+    {% for key, title in tabs %}<input class="pick" type="radio" name="filtre" id="f-{{ key }}">{% endfor %}
+
+    <div class="tabs" role="group" aria-label="Filtrer par famille de sujets">
+      <label for="f-all">Tous</label>
+      {% for key, title in tabs %}<label for="f-{{ key }}">{{ title }}</label>{% endfor %}
+    </div>
+
+    <ul class="tiles">
+      {% for t in tiles %}
+        <li class="tile g-{{ t.group }}">
+          {% if t.subject.published %}<a class="tile-link" href="{{ t.subject.get_absolute_url }}">{% else %}<div class="tile-link soon">{% endif %}
+            <span class="badge" aria-hidden="true">{{ t.badge }}</span>
+            <span class="tile-body">
+              <span class="tile-name">{{ t.subject.name }}</span>
+              <span class="tile-desc">{{ t.subject.description }}</span>
+              <span class="tile-meta">{% if t.subject.published %}{{ t.subject.n_courses }} cours{% else %}bientôt{% endif %}</span>
+            </span>
+          {% if t.subject.published %}</a>{% else %}</div>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

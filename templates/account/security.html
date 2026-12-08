@@ -1,0 +1,22 @@
+{% extends "account/base.html" %}
+{% block title %}Sécurité{% endblock %}
+{% block heading %}Sécurité{% endblock %}
+{% block section %}
+<section class="panel">
+  <h2 class="plain">Changer mon mot de passe</h2>
+  <form method="post" class="auth-form" novalidate>{% csrf_token %}
+    {% include "registration/_fields.html" %}
+    <button class="cta">Changer le mot de passe</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2 class="plain">Mes connexions</h2>
+  <p>Dernière connexion : {% if user.last_login %}{{ user.last_login|date:"j F Y à H:i" }}{% else %}première visite{% endif %}.</p>
+  <p class="muted">Si tu as utilisé un ordinateur qui n'est pas le tien, ou si tu penses que quelqu'un d'autre a ton mot de passe, déconnecte-toi de partout, puis change ton mot de passe.</p>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="action" value="logout_all">
+    <button class="cta ghost">Me déconnecter de tous mes appareils</button>
+  </form>
+</section>
+{% endblock %}

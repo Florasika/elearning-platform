@@ -2,21 +2,30 @@ import json
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
+from django.contrib.auth.views import PasswordResetView
+from django.contrib.sessions.models import Session
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db.models import Count
-from django.contrib.auth.forms import UserCreationForm
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from django.utils import timezone
+
 from . import grading, payments, security
+from .forms import (ClientAuthenticationForm, PreferencesForm, ProfileForm, SignupForm,
+                    TuPasswordChangeForm)
 from .ui import PARCOURS, badge_for, group_for
 from .models import (Cohort, CohortFull, Course, Enrollment, Lesson, Order, Progress, Project,
-                     QuizAttempt, Subject, Submission, Unlock)
+                     Profile, QuizAttempt, Subject, Submission, Unlock)
 
+
+User = get_user_model()
 
 # Regroupement des sujets sur la page d'accueil : (clé CSS, titre de l'onglet, slugs).
 # Un sujet ajouté plus tard dans l'admin et absent d'ici apparaît dans le groupe « Autres ».
@@ -27,14 +36,14 @@ SUBJECT_GROUPS = [
     ("infra", "Infrastructure", ["linux", "docker", "etl", "airflow", "terraform"]),
 ]
 
-def home(request):
+def _tiles():
+    """Tous les sujets sous forme de tuiles, dans l'ordre des familles."""
     subjects = {s.slug: s for s in Subject.objects.annotate(n_courses=Count("courses"))}
     tiles = []
     for key, _title, slugs in SUBJECT_GROUPS:
         for slug in slugs:
             if slug in subjects:
-                tiles.append({"subject": subjects[slug], "group": key,
-                              "badge": badge_for(subjects[slug])})
+                tiles.append({"subject": subjects[slug], "group": key, "badge": badge_for(subjects[slug])})
     grouped = {slug for _k, _t, slugs in SUBJECT_GROUPS for slug in slugs}
     for slug, subject in subjects.items():
         if slug not in grouped:
@@ -42,23 +51,31 @@ def home(request):
     tabs = [(key, title) for key, title, _ in SUBJECT_GROUPS]
     if any(t["group"] == "autres" for t in tiles):
         tabs.append(("autres", "Autres"))
+    return tiles, tabs
 
-    free_courses = (Course.objects
-                    .filter(subject__published=True, number__lte=settings.FREE_COURSES_PER_SUBJECT)
-                    .select_related("subject")
-                    .annotate(n_lessons=Count("lessons", distinct=True),
-                              n_projects=Count("projects", distinct=True))
-                    .order_by("subject__order", "number"))
+
+def home(request):
+    tiles, _tabs = _tiles()
+    published = [t for t in tiles if t["subject"].published]
+    by_slug = {t["subject"].slug: t for t in published}
+    featured = [by_slug[s] for s in settings.FEATURED_SUBJECTS if s in by_slug]
+    featured = (featured + [t for t in published if t not in featured])[:settings.FEATURED_COUNT]
     cohorts = (Cohort.objects.filter(status=Cohort.OPEN, subject__published=True)
                .select_related("subject"))
     stats = {
         "courses": Course.objects.filter(subject__published=True).count(),
-        "free": free_courses.count(),
+        "free": Course.objects.filter(subject__published=True,
+                                      number__lte=settings.FREE_COURSES_PER_SUBJECT).count(),
         "capacity": settings.DEFAULT_COHORT_CAPACITY,
     }
     return render(request, "learning/home.html", {
-        "tiles": tiles, "tabs": tabs, "free_courses": free_courses, "cohorts": cohorts, "stats": stats,
+        "tiles": featured, "n_subjects": len(tiles), "cohorts": cohorts, "stats": stats,
     })
+
+
+def subject_list(request):
+    tiles, tabs = _tiles()
+    return render(request, "learning/subjects.html", {"tiles": tiles, "tabs": tabs})
 
 
 def _locked(request, course):
@@ -271,6 +288,8 @@ def enroll(request, pk):
 class ThrottledLoginView(LoginView):
     """Connexion avec blocage temporaire après trop d'échecs (voir security.py)."""
 
+    authentication_form = ClientAuthenticationForm
+
     def post(self, request, *args, **kwargs):
         if security.login_locked(request, request.POST.get("username", "")):
             messages.error(request, "Trop de tentatives. Réessaie dans quelques minutes.")
@@ -283,8 +302,8 @@ def signup(request):
     ip = security.client_ip(request)
     if request.method == "POST" and security.hits("signup", ip) >= settings.SIGNUP_MAX_PER_HOUR:
         messages.error(request, "Trop d'inscriptions depuis cette connexion. Réessaie plus tard.")
-        return render(request, "registration/signup.html", {"form": UserCreationForm()}, status=429)
-    form = UserCreationForm(request.POST or None)
+        return render(request, "registration/signup.html", {"form": SignupForm()}, status=429)
+    form = SignupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         security.add_hit("signup", ip, 60 * 60)
@@ -447,8 +466,105 @@ def my_space(request):
             waiting.append(sub)
     cohorts = Enrollment.objects.filter(user=user).select_related("cohort__subject")
     unlocked = Unlock.objects.filter(user=user).select_related("course__subject")
-    return render(request, "learning/my_space.html", {
-        "started": started, "resume": resume, "passed": passed, "waiting": waiting,
-        "cohorts": cohorts, "unlocked": unlocked,
-        "lessons_done": Progress.objects.filter(user=user).count(),
-    })
+    return _account(request, "account/dashboard.html", "my_space",
+                    started=started, resume=resume, passed=passed, waiting=waiting,
+                    cohorts=cohorts, unlocked=unlocked,
+                    lessons_done=Progress.objects.filter(user=user).count())
+
+
+# ---------- Cookies ----------
+
+COOKIE_CHOICES = {"all", "essential"}
+
+
+def cookies(request):
+    """Page « Confidentialité et cookies » + enregistrement du choix (accepter / refuser)."""
+    if request.method == "POST":
+        choice = request.POST.get("choice")
+        if choice not in COOKIE_CHOICES:
+            return HttpResponseBadRequest("Choix inconnu.")
+        target = request.POST.get("next", "")
+        if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()},
+                                               require_https=request.is_secure()):
+            target = reverse("cookies")
+        response = redirect(target)
+        response.set_cookie(settings.COOKIE_CONSENT_NAME, choice, max_age=settings.COOKIE_CONSENT_MAX_AGE,
+                            samesite="Lax", secure=not settings.DEBUG, httponly=True)
+        return response
+    return render(request, "learning/cookies.html")
+
+
+# ---------- Mon espace ----------
+
+ACCOUNT_SECTIONS = [
+    ("my_space", "Tableau de bord"),
+    ("account_profile", "Informations personnelles"),
+    ("account_security", "Sécurité"),
+    ("account_preferences", "Préférences"),
+]
+
+
+def _account(request, template, active, **context):
+    return render(request, template, {"sections": ACCOUNT_SECTIONS, "active": active, **context})
+
+
+@login_required
+def account_profile(request):
+    user = User.objects.get(pk=request.user.pk)  # copie : la barre du haut garde l'ancien nom tant que ce n'est pas validé
+    form = ProfileForm(request.POST or None, instance=user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Tes informations sont à jour.")
+        return redirect("account_profile")
+    return _account(request, "account/profile.html", "account_profile", form=form)
+
+
+@login_required
+def account_security(request):
+    if request.method == "POST" and request.POST.get("action") == "logout_all":
+        mine = str(request.user.pk)
+        for session in Session.objects.filter(expire_date__gte=timezone.now()):
+            if session.get_decoded().get("_auth_user_id") == mine:
+                session.delete()
+        logout(request)
+        messages.success(request, "Tu es déconnecté de tous tes appareils. Reconnecte-toi pour continuer.")
+        return redirect("login")
+    form = TuPasswordChangeForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        update_session_auth_hash(request, form.user)  # on reste connecté ici, les autres appareils sont déconnectés
+        messages.success(request, "Ton mot de passe a changé.")
+        return redirect("account_security")
+    return _account(request, "account/security.html", "account_security", form=form)
+
+
+@login_required
+def account_preferences(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    form = PreferencesForm(request.POST or None, instance=profile)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Préférences enregistrées.")
+        return redirect("account_preferences")
+    return _account(request, "account/preferences.html", "account_preferences", form=form)
+
+
+# ---------- Mot de passe oublié ----------
+
+class ThrottledPasswordResetView(PasswordResetView):
+    """Limite les demandes par adresse IP pour éviter qu'on utilise le site pour inonder une boîte mail."""
+
+    template_name = "registration/password_reset_form.html"
+    email_template_name = "registration/password_reset_email.txt"
+    subject_template_name = "registration/password_reset_subject.txt"
+    success_url = reverse_lazy("password_reset_done")
+
+    def post(self, request, *args, **kwargs):
+        if security.hits("reset", security.client_ip(request)) >= settings.PASSWORD_RESET_MAX_PER_HOUR:
+            messages.error(request, "Trop de demandes. Réessaie dans une heure.")
+            return self.render_to_response(self.get_context_data(form=self.get_form_class()()), status=429)
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        security.add_hit("reset", security.client_ip(self.request), 60 * 60)
+        return super().form_valid(form)

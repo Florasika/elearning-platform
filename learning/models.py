@@ -305,3 +305,19 @@ class Order(models.Model):
 
     def __str__(self):
         return f"{self.user} – {self.course} – {self.amount} FCFA ({self.get_status_display()})"
+
+
+class Profile(models.Model):
+    """Préférences d'un compte client (le thème et la langue du site)."""
+
+    LIGHT, DARK, AUTO = "light", "dark", "auto"
+    THEMES = [(LIGHT, "Clair"), (DARK, "Sombre"), (AUTO, "Comme mon appareil")]
+    FRENCH = "fr"
+    LANGUAGES = [(FRENCH, "Français")]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
+    theme = models.CharField("thème", max_length=8, choices=THEMES, default=LIGHT)
+    language = models.CharField("langue", max_length=5, choices=LANGUAGES, default=FRENCH)
+
+    def __str__(self):
+        return f"Préférences de {self.user}"
