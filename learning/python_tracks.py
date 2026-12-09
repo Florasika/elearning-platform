@@ -11,6 +11,8 @@ from learning.models import Choice, Course, Lesson, Project, Question
 from learning.python_core import COURSE_1, COURSE_2
 from learning.python_dev import COURSE_3, COURSE_4, COURSE_5
 
+import re
+
 TODO = "*Contenu à rédiger.*"
 PLACEHOLDER_BRIEFS = {"", "*Énoncé à rédiger.*"}
 
@@ -47,6 +49,12 @@ def tag_legacy(subject):
             track=Course.DATA, art=art)
 
 
+def starter_code(brief):
+    """Le premier bloc ```python de l'énoncé (les données du projet), sinon une cellule vide."""
+    found = re.search(r"```python\n(.*?)```", brief, re.S)
+    return found.group(1) if found else "# Écris ton code ici\n"
+
+
 def _fill_questions(course, quiz):
     if course.questions.exists():
         return
@@ -80,10 +88,15 @@ def seed_courses(subject):
         for order, data in enumerate(spec["projects"], start=1):
             project, new = Project.objects.get_or_create(
                 course=course, order=order,
-                defaults={"title": data["title"], "brief": data["brief"], "checks": data["checks"]})
+                defaults={"title": data["title"], "brief": data["brief"], "checks": data["checks"],
+                          "in_browser": True, "starter": starter_code(data["brief"])})
             made[2] += new
+            if not new and not project.in_browser and not project.starter and project.checks == data["checks"]:
+                project.in_browser, project.starter = True, starter_code(project.brief)  # projet resté tel quel
+                project.save(update_fields=["in_browser", "starter"])
             if not new and project.brief in PLACEHOLDER_BRIEFS and not project.checks:
                 project.title, project.brief, project.checks = data["title"], data["brief"], data["checks"]
+                project.in_browser, project.starter = True, starter_code(data["brief"])
                 project.save()
         _fill_questions(course, spec["quiz"])
     return tuple(made)

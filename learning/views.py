@@ -22,7 +22,7 @@ from .forms import (AvatarForm, ClientAuthenticationForm, PreferencesForm, Profi
                     TuPasswordChangeForm)
 from .ui import PARCOURS, TRACKS, badge_for, group_for
 from .models import (Cohort, CohortFull, Course, Enrollment, Lesson, Order, Progress, Project,
-                     Profile, QuizAttempt, Subject, Submission, Unlock)
+                     Profile, QuizAttempt, Subject, SubjectPass, Submission, Unlock)
 
 
 User = get_user_model()
@@ -84,10 +84,12 @@ def subject_list(request):
 
 
 def _locked(request, course):
-    """Réponse « cours payant » (403) avec le bouton de paiement."""
+    """Réponse « cours payant » (403) avec le bouton de paiement du pack."""
+    subject = course.subject
+    paid = Course.objects.filter(subject=subject).exclude(number__lte=getattr(settings, "FREE_COURSES_PER_SUBJECT", 2))
     return render(request, "learning/locked.html", {
-        "course": course, "contact": settings.CONTACT_PAYMENT, "discord": settings.DISCORD_INVITE_URL,
-        "can_pay": payments.is_configured(), "price": course.price_eur,
+        "course": course, "subject": subject, "contact": settings.CONTACT_PAYMENT, "discord": settings.DISCORD_INVITE_URL,
+        "can_pay": payments.is_configured(), "price": subject.pack_price_eur, "n_paid": paid.count(),
     }, status=403)
 
 
@@ -112,7 +114,17 @@ def subject_detail(request, slug):
         "subject": subject, "courses": courses, "groups": groups, "cohorts": cohorts, "enrolled": enrolled,
         "art_courses": [i["course"] for i in courses if i["course"].art],
         "free_count": settings.FREE_COURSES_PER_SUBJECT,
+        "pack": _pack_offer(request.user, subject, courses),
     })
+
+
+def _pack_offer(user, subject, items):
+    """L'offre « tout débloquer » d'un sujet. None s'il n'y a aucun cours payant."""
+    n_paid = sum(1 for i in items if not i["course"].is_free)
+    if not n_paid:
+        return None
+    return {"price": subject.pack_price_eur, "n_paid": n_paid, "owned": subject.user_has_pack(user),
+            "can_pay": payments.is_configured(), "contact": settings.CONTACT_PAYMENT}
 
 
 def track_groups(items):
@@ -373,18 +385,45 @@ def checkout(request, slug, number):
 
 
 @login_required
+@require_POST
+def checkout_pack(request, slug):
+    """Achat du pack d'un sujet : un seul paiement pour tous ses cours payants."""
+    subject = get_object_or_404(Subject, slug=slug, published=True)
+    if subject.user_has_pack(request.user):
+        return redirect(subject)
+    if not payments.is_configured():
+        messages.error(request, "Le paiement en ligne n'est pas encore ouvert. " + settings.CONTACT_PAYMENT)
+        return redirect(subject)
+    order = (Order.objects.filter(user=request.user, subject=subject, course=None, status=Order.PENDING)
+             .exclude(provider_url="").first())
+    if order is None:
+        order = Order.objects.create(user=request.user, subject=subject, amount=subject.pack_price_eur)
+        try:
+            payments.start_checkout(order)
+        except payments.PaymentError as exc:
+            order.status = Order.FAILED
+            order.save(update_fields=["status"])
+            messages.error(request, str(exc))
+            return redirect(subject)
+    return redirect("payment_page", reference=order.reference)
+
+
+_ORDER_RELATED = ("course__subject", "subject")
+
+
+@login_required
 def payment_page(request, reference):
-    order = get_object_or_404(Order.objects.select_related("course__subject"), reference=reference,
+    order = get_object_or_404(Order.objects.select_related(*_ORDER_RELATED), reference=reference,
                               user=request.user)
     if order.status == Order.PAID:
-        return redirect(order.course)
+        return redirect(order.get_target_url())
     return render(request, "learning/payment.html", {"order": order, "course": order.course})
 
 
 @login_required
 def payment_return(request):
     """Retour du client après le paiement : on vérifie auprès de PayPal, pas dans l'adresse."""
-    order = get_object_or_404(Order.objects.select_related("course__subject"),
+    order = get_object_or_404(Order.objects.select_related(*_ORDER_RELATED),
                               reference=request.GET.get("order", ""), user=request.user)
     try:
         status = payments.settle(order)
@@ -392,11 +431,12 @@ def payment_return(request):
         messages.error(request, str(exc))
         return redirect("payment_page", reference=order.reference)
     if status == Order.PAID:
-        messages.success(request, "Paiement reçu. Le cours est débloqué, bon apprentissage !")
-        return redirect(order.course)
+        messages.success(request, "Paiement reçu. Tous les cours du pack sont débloqués, bon apprentissage !"
+                         if order.is_pack else "Paiement reçu. Le cours est débloqué, bon apprentissage !")
+        return redirect(order.get_target_url())
     if status == Order.FAILED:
         messages.error(request, "Le paiement n'a pas abouti. Tu peux réessayer.")
-        return redirect(order.course.subject)
+        return redirect(order.target_subject)
     messages.info(request, "Ton paiement n'est pas encore confirmé. Patiente un instant puis actualise la page.")
     return redirect("payment_page", reference=order.reference)
 
@@ -499,9 +539,10 @@ def my_space(request):
             waiting.append(sub)
     cohorts = Enrollment.objects.filter(user=user).select_related("cohort__subject")
     unlocked = Unlock.objects.filter(user=user).select_related("course__subject")
+    packs = SubjectPass.objects.filter(user=user).select_related("subject")
     return _account(request, "account/dashboard.html", "my_space",
                     started=started, resume=resume, passed=passed, waiting=waiting,
-                    cohorts=cohorts, unlocked=unlocked,
+                    cohorts=cohorts, unlocked=unlocked, packs=packs,
                     lessons_done=Progress.objects.filter(user=user).count())
 
 

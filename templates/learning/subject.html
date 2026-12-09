@@ -22,6 +22,30 @@
     {% endif %}
   </header>
 
+  {% if pack %}
+  <section class="panel pack{% if pack.owned %} owned{% endif %}" aria-labelledby="pack-title">
+    {% if pack.owned %}
+      <div><h2 id="pack-title" class="plain">Pack {{ subject.name }} débloqué</h2>
+      <p class="muted">Tous les cours de {{ subject.name }} sont ouverts pour toi, y compris ceux qui seront ajoutés plus tard.</p></div>
+    {% else %}
+      <div>
+        <h2 id="pack-title" class="plain">Tout {{ subject.name }} en un seul paiement</h2>
+        <p class="muted">Les {{ free_count }} premiers cours sont gratuits. Le pack ouvre les {{ pack.n_paid }} autres, dont les futurs cours de ce sujet. Paiement sécurisé par PayPal ou par carte bancaire (Visa, Mastercard).</p>
+      </div>
+      <div class="pack-buy">
+        <p class="price">{{ pack.price|floatformat:"-2" }} <small>€</small></p>
+        {% if not user.is_authenticated %}
+          <a class="cta" href="{% url 'login' %}?next={{ request.path }}">Connecte-toi pour débloquer</a>
+        {% elif pack.can_pay %}
+          <form method="post" action="{% url 'checkout_pack' subject.slug %}">{% csrf_token %}<button class="cta">Débloquer tous les cours</button></form>
+        {% else %}
+          <p class="muted">{{ pack.contact }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
   <h2>Les cours</h2>
   {% if groups %}
     {% for g in groups %}
@@ -56,7 +80,7 @@
         <strong>{{ c.name }}</strong>
         {% if c.start_date %}<span class="muted"> · début le {{ c.start_date|date:"j F Y" }}</span>{% endif %}
         <p class="seat-line {% if c.is_full %}full{% endif %}">
-          {% if c.is_full %}Complet{% else %}{{ c.seats_left }} place{{ c.seats_left|pluralize }} sur {{ c.capacity }}{% endif %}
+          {% if c.is_full %}Complet : {{ c.seats_taken }} sur {{ c.capacity }}{% else %}{{ c.seats_taken }} sur {{ c.capacity }} inscrit{{ c.seats_taken|pluralize }}{% endif %}
         </p>
       </div>
       {% if c.pk in enrolled %}

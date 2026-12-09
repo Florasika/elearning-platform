@@ -130,3 +130,10 @@ Un cours n'est débloqué que si PayPal confirme la commande « COMPLETED », au
 ## Python en parcours
 
 `python manage.py seed_pilot` (ou `seed_python_tracks`) range Python en tronc commun (cours 1-2), branche développeur (3-5) et branche data analyst (6-10, les anciens cours 1-5 déplacés sans perte). Chaque nouveau cours a 4 leçons, 5 mini-projets corrigés automatiquement et 5 questions de quiz. Le test `test_python_tracks` exécute la solution de référence de chaque projet pour garantir qu'il est réalisable.
+
+## Paiement par pack, cohortes, notebook
+
+- **Pack** : un seul paiement PayPal (carte Visa/Mastercard ou compte PayPal) débloque tous les cours payants d'un sujet. Prix par défaut 50 € ; modifiable par sujet dans l'admin (Sujets > prix du pack). Les anciens achats par cours restent valables.
+- **Cohortes** : le site et l'admin affichent « 1 sur 15 inscrits ».
+- **Notebook** : `python manage.py fetch_pyodide` (une fois) installe Python pour le navigateur dans `static/vendor/pyodide`. Les projets cochés « notebook dans la page » s'ouvrent alors avec un éditeur, sans fichier à télécharger.
+- Seul l'admin crée ou modifie les cours, leçons, projets et quiz.

@@ -10,7 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from . import grading, payments
-from .models import Course, Order, Project, Submission, Unlock
+from .models import Course, Order, Project, SubjectPass, Submission, Unlock
 
 User = get_user_model()
 PW = "Zx-9fT!kq2mW-ok"
@@ -198,12 +198,12 @@ class PaymentTests(TestCase):
         self.course.price = Decimal("7.50")
         self.assertEqual(self.course.price_eur, Decimal("7.50"))
 
-    def test_unpaid_user_is_blocked_and_sees_the_price(self):
+    def test_unpaid_user_is_blocked_and_sees_the_pack_price(self):
         r = self.client.get(self.course.get_absolute_url())
         self.assertEqual(r.status_code, 403)
-        self.assertContains(r, "9", status_code=403)
+        self.assertContains(r, "50", status_code=403)
         self.assertContains(r, "€", status_code=403)
-        self.assertContains(r, "Payer et débloquer", status_code=403)
+        self.assertContains(r, "Payer et tout débloquer", status_code=403)
 
     def test_checkout_creates_a_pending_order_but_does_not_unlock(self):
         r, m = self.checkout()
@@ -407,3 +407,69 @@ class PagesStyleTests(TestCase):
             self.assertNotIn('style="', html, url)
             # aucun script écrit dans la page (la CSP les bloque) ; un fichier externe est permis
             self.assertNotRegex(html, r"<script(?![^>]*\bsrc=)", url)
+
+
+@override_settings(PAYPAL_CLIENT_ID="id_test", PAYPAL_CLIENT_SECRET="secret_test", SITE_URL="https://exemple.tg")
+class PackTests(TestCase):
+    """Un seul paiement débloque tous les cours payants d'un sujet."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pilot", verbosity=0)
+
+    def setUp(self):
+        self.user = User.objects.create_user("ama", password=PW)
+        self.client.force_login(self.user)
+        self.course = Course.objects.get(subject__slug="python", number=3)
+        self.subject = self.course.subject
+        self.pack_url = reverse("checkout_pack", args=["python"])
+
+    def start(self):
+        with mock.patch.object(payments, "create_order", return_value=("PK1", "https://paypal.example/pay/PK1")) as m:
+            r = self.client.post(self.pack_url)
+        return r, m
+
+    def test_pack_price_is_50_euros_by_default_and_editable(self):
+        self.assertEqual(self.subject.pack_price_eur, Decimal("50.00"))
+        self.subject.pack_price = Decimal("40.00")
+        self.assertEqual(self.subject.pack_price_eur, Decimal("40.00"))
+
+    def test_pack_checkout_creates_a_pack_order(self):
+        r, m = self.start()
+        order = Order.objects.get()
+        self.assertTrue(order.is_pack)
+        self.assertEqual((order.course, order.subject, order.amount), (None, self.subject, Decimal("50.00")))
+        self.assertRedirects(r, reverse("payment_page", args=[order.reference]))
+        self.assertContains(self.client.get(r.url), "Pack Python")
+        self.assertEqual(self.client.get(self.course.get_absolute_url()).status_code, 403)
+
+    def test_paid_pack_unlocks_every_paid_course_even_new_ones(self):
+        self.start()
+        order = Order.objects.get()
+        done = paypal_info(custom_id=order.reference, amount=Decimal("50.00"))
+        with mock.patch.object(payments, "get_order", return_value=done):
+            r = self.client.get(reverse("payment_return"), {"order": order.reference})
+        self.assertRedirects(r, self.subject.get_absolute_url(), fetch_redirect_response=False)
+        for n in range(3, 11):
+            self.assertEqual(self.client.get(reverse("course", args=["python", n])).status_code, 200, n)
+        self.assertEqual(Unlock.objects.count(), 0)
+        new = Course.objects.create(subject=self.subject, number=11, title="Cours ajouté plus tard")
+        self.assertTrue(new.user_can_access(self.user))
+        sql = Course.objects.get(subject__slug="sql", number=3)
+        self.assertFalse(sql.user_can_access(self.user))  # le pack ne vaut que pour son sujet
+
+    def test_underpaid_pack_is_not_unlocked(self):
+        self.start()
+        order = Order.objects.get()
+        short = paypal_info(custom_id=order.reference, amount=Decimal("15.00"))
+        with mock.patch.object(payments, "get_order", return_value=short):
+            self.client.get(reverse("payment_return"), {"order": order.reference})
+        self.assertFalse(SubjectPass.objects.exists())
+
+    def test_subject_page_offers_the_pack_then_confirms_it(self):
+        page = reverse("subject", args=["python"])
+        self.assertContains(self.client.get(page), "Tout Python en un seul paiement")
+        SubjectPass.objects.create(user=self.user, subject=self.subject)
+        self.assertContains(self.client.get(page), "Pack Python débloqué")
+        self.assertEqual(self.client.post(self.pack_url).status_code, 302)  # déjà acheté : pas de nouvelle commande
+        self.assertFalse(Order.objects.exists())

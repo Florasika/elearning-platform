@@ -4,15 +4,15 @@
 <div class="wrap narrow">
   <section class="panel pay">
     <h1 class="plain">Ton paiement</h1>
-    <p class="lead">Cours {{ course.number }} : {{ course.title }} ({{ course.subject.name }})</p>
-    <p class="price">{{ order.amount }} <small>FCFA</small></p>
+    <p class="lead">{% if order.is_pack %}Pack {{ order.subject.name }} : tous les cours payants{% else %}Cours {{ course.number }} : {{ course.title }} ({{ course.subject.name }}){% endif %}</p>
+    <p class="price">{{ order.amount|floatformat:"-2" }} <small>€</small></p>
     <ol class="how">
       <li>Clique sur le bouton pour ouvrir la page de paiement sécurisée.</li>
-      <li>Choisis ton moyen de paiement Mobile Money et valide sur ton téléphone.</li>
-      <li>Reviens ici : le cours s'ouvre quand le paiement est confirmé.</li>
+      <li>Paie avec ton compte PayPal, ou avec ta carte bancaire (Visa, Mastercard).</li>
+      <li>Reviens ici : l'accès s'ouvre quand le paiement est confirmé.</li>
     </ol>
     <p class="cta-row">
-      <a class="cta" href="{{ order.provider_url }}" rel="noopener">Ouvrir la page de paiement</a>
+      <a class="cta" href="{{ order.provider_url }}" rel="noopener">Payer avec PayPal ou par carte</a>
       <a class="cta ghost" href="{% url 'payment_return' %}?order={{ order.reference }}">J'ai payé, vérifier</a>
     </p>
   </section>

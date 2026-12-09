@@ -11,7 +11,7 @@
     </span>
     {% if c.is_free %}<span class="stamp">Gratuit</span>
     {% elif item.ok %}<span class="stamp ok">Débloqué</span>
-    {% else %}<span class="stamp lock">{{ c.price_eur|floatformat:"-2" }} €</span>{% endif %}
+    {% else %}<span class="stamp lock">Pack</span>{% endif %}
   </a>
 </li>
 {% endwith %}

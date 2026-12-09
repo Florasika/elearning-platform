@@ -1,5 +1,5 @@
 {% extends "page_base.html" %}
-{% load learning_tags %}
+{% load learning_tags static %}
 {% block title %}{{ project.title }}{% endblock %}
 {% block content %}
 <div class="wrap narrow">
@@ -27,6 +27,32 @@
   {% endif %}
 
   {% if state != "passed" %}
+    {% if project.in_browser %}
+    <section class="panel" aria-labelledby="nb-title">
+      <h2 class="plain" id="nb-title">Ton notebook</h2>
+      <p class="muted">Écris ton code ci-dessous et exécute-le : Python tourne directement dans ton navigateur, sans rien installer. Quand tout marche, clique sur « Rendre mon travail ».</p>
+      <div id="notebook" data-project="{{ project.pk }}" data-pyodide="{% static 'vendor/pyodide/' %}" data-worker="{% static 'js/pyworker.js' %}">
+        <div class="nb-tools">
+          <button type="button" class="nb-btn" data-act="add">+ Cellule</button>
+          <button type="button" class="nb-btn" data-act="runall">Tout exécuter</button>
+          <button type="button" class="nb-btn primary" data-act="submit">Rendre mon travail</button>
+        </div>
+        <p class="nb-status wait" role="status">Chargement…</p>
+        <div class="nb-cells"></div>
+      </div>
+      <textarea id="nb-starter" hidden>{{ project.starter }}</textarea>
+      <noscript><p class="muted">Le notebook a besoin de JavaScript. Tu peux déposer ton fichier .ipynb plus bas.</p></noscript>
+      <details id="nb-fallback" class="nb-fallback">
+        <summary>Je préfère déposer un fichier .ipynb</summary>
+        <form method="post" enctype="multipart/form-data" class="submit-form" id="nb-form">{% csrf_token %}
+          <label for="nb-file">Ton notebook (.ipynb), enregistré après avoir tout exécuté</label>
+          <input id="nb-file" type="file" name="notebook" accept=".ipynb">
+          <button class="cta">Envoyer et vérifier</button>
+        </form>
+      </details>
+    </section>
+    <script src="{% static 'js/notebook.js' %}" defer></script>
+    {% else %}
     <section class="panel">
       <h2 class="plain">Dépose ton travail</h2>
       <form method="post" enctype="multipart/form-data" class="submit-form">{% csrf_token %}
@@ -40,6 +66,7 @@
       </form>
       {% if project.is_auto %}<p class="muted">Ton notebook est lu comme un simple fichier, il n'est jamais exécuté sur le site.</p>{% endif %}
     </section>
+    {% endif %}
   {% endif %}
 
   <p class="cta-row">

@@ -49,6 +49,10 @@
     <h2>Mes cohortes</h2>
     <ul class="plain-list">{% for e in cohorts %}<li>{{ e.cohort.name }} <span class="muted">({{ e.cohort.subject.name }})</span></li>{% endfor %}</ul>
   {% endif %}
+  {% if packs %}
+    <h2>Packs débloqués</h2>
+    <ul class="plain-list">{% for p in packs %}<li><a href="{{ p.subject.get_absolute_url }}">Tous les cours de {{ p.subject.name }}</a></li>{% endfor %}</ul>
+  {% endif %}
   {% if unlocked %}
     <h2>Cours débloqués</h2>
     <ul class="plain-list">{% for u in unlocked %}<li><a href="{{ u.course.get_absolute_url }}">{{ u.course.subject.name }}, cours {{ u.course.number }} : {{ u.course.title }}</a></li>{% endfor %}</ul>

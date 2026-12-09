@@ -223,6 +223,35 @@ main.page {
 .page .hero-art a:hover, .page .hero-art a:focus-visible { transform: translateY(-3px) rotate(-1.5deg); background: var(--note-yellow); }
 .page .hero-art a span { position: absolute; left: -6px; top: -8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--on-ink, #fff); font: 700 .7rem/1 var(--mono); }
 
+/* Notebook dans la page */
+.page .nb-tools { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 8px; }
+.page .nb-btn { font: 600 .9rem var(--sans, inherit); padding: 8px 14px; border: 2px solid var(--edge); border-radius: 5px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 var(--edge); }
+.page .nb-btn:hover:not(:disabled) { background: var(--note-yellow); }
+.page .nb-btn.primary { background: var(--pen); color: #fff; }
+.page .nb-btn.ghost { box-shadow: none; background: transparent; }
+.page .nb-btn:disabled { opacity: .55; cursor: not-allowed; }
+.page .nb-btn:focus-visible, .page .nb-code:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+.page .nb-status { margin: 4px 0 12px; font-size: .92rem; font-weight: 600; }
+.page .nb-status.ok { color: var(--ok); } .page .nb-status.ko { color: var(--bad); } .page .nb-status.wait { color: var(--muted); }
+.page .nb-cell { position: relative; margin: 0 0 14px; padding: 10px 12px 10px 12px; border: 2px solid var(--edge); border-radius: 6px; background: var(--paper); }
+.page .nb-label { display: block; margin-bottom: 4px; font: 600 .75rem var(--mono); color: var(--muted); }
+.page .nb-code { display: block; width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 12px; border: 2px solid var(--edge); border-radius: 5px; background: var(--code-bg); color: var(--code-ink); font: 500 .92rem/1.5 var(--mono); resize: vertical; tab-size: 4; }
+.page .nb-bar { display: flex; gap: 8px; margin-top: 8px; }
+.page .nb-out { margin-top: 8px; border-left: 4px solid var(--grid-dark); padding-left: 10px; }
+.page .nb-line { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 .88rem/1.45 var(--mono); color: var(--ink); background: transparent; }
+.page .nb-line.stderr { color: var(--muted); }
+.page .nb-line.err { color: var(--bad); }
+.page .nb-fallback { margin-top: 18px; }
+.page .nb-fallback summary { cursor: pointer; font-weight: 600; color: var(--pen); }
+
+/* Pack d'un sujet : un paiement pour tous les cours payants */
+.page .panel.pack { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 28px 0 8px; background: var(--note-yellow); }
+.page .panel.pack.owned { background: var(--note-green); }
+.page .panel.pack h2 { margin: 0 0 6px; }
+.page .panel.pack p { margin: 0; max-width: 56ch; }
+.page .pack-buy { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.page .pack-buy .price { margin: 0; }
+
 /* Parcours d'un sujet : tronc commun, branches */
 .page .track { margin: 0 0 40px; }
 .page .track-head { margin-bottom: 14px; }

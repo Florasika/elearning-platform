@@ -5,7 +5,7 @@ from django.db.models import Count
 
 from . import admin_dashboard
 from .models import (Choice, Cohort, Course, Enrollment, Lesson, Order, Progress, Project,
-                     Question, QuizAttempt, Subject, Submission, Unlock)
+                     Question, QuizAttempt, Subject, SubjectPass, Submission, Unlock)
 
 # Habillage et tableau de bord de l'admin (distincts de l'espace élève)
 admin.site.site_header = "Elearning · administration"
@@ -59,8 +59,8 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Subject)
 class SubjectAdmin(admin.ModelAdmin):
-    list_display = ("name", "order", "published")
-    list_editable = ("order", "published")
+    list_display = ("name", "order", "published", "pack_price")
+    list_editable = ("order", "published", "pack_price")
     prepopulated_fields = {"slug": ("name",)}
 
 
@@ -74,10 +74,18 @@ class ProjectInline(admin.StackedInline):
     extra = 0
 
 
+class QuestionInline(admin.StackedInline):
+    """Les questions du quiz se modifient ici ; les choix de réponse, dans « Questions de quiz »."""
+
+    model = Question
+    extra = 0
+    show_change_link = True
+
+
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("subject", "number", "title", "price", "lesson_count", "question_count")
-    list_filter = ("subject",)
+    list_display = ("subject", "number", "title", "track", "price", "lesson_count", "question_count")
+    list_filter = ("subject", "track")
     search_fields = ("title",)
 
     def get_queryset(self, request):
@@ -90,7 +98,7 @@ class CourseAdmin(admin.ModelAdmin):
     @admin.display(description="Questions", ordering="_questions")
     def question_count(self, course):
         return course._questions
-    inlines = [LessonInline, ProjectInline]
+    inlines = [LessonInline, ProjectInline, QuestionInline]
 
 
 class ChoiceInline(admin.TabularInline):
@@ -105,10 +113,40 @@ class QuestionAdmin(admin.ModelAdmin):
     inlines = [ChoiceInline]
 
 
+class EnrollmentInline(admin.TabularInline):
+    model = Enrollment
+    extra = 0
+    raw_id_fields = ("user",)
+    readonly_fields = ("created",)
+
+
 @admin.register(Cohort)
 class CohortAdmin(admin.ModelAdmin):
-    list_display = ("name", "subject", "capacity", "seats_taken", "status", "start_date")
+    list_display = ("name", "subject", "remplissage", "status", "start_date")
     list_filter = ("subject", "status")
+    inlines = [EnrollmentInline]
+
+    @admin.display(description="Inscrits")
+    def remplissage(self, cohort):
+        return f"{cohort.seats_taken} sur {cohort.capacity}"
+
+
+@admin.register(Enrollment)
+class EnrollmentAdmin(admin.ModelAdmin):
+    list_display = ("user", "cohort", "created")
+    list_filter = ("cohort__subject", "cohort")
+    search_fields = ("user__username", "user__email")
+    raw_id_fields = ("user",)
+
+
+@admin.register(SubjectPass)
+class SubjectPassAdmin(admin.ModelAdmin):
+    """Pack d'un sujet : se crée tout seul après un paiement PayPal. Tu peux aussi en offrir un à la main."""
+
+    list_display = ("user", "subject", "payment_note", "created")
+    list_filter = ("subject",)
+    search_fields = ("user__username", "user__email", "payment_note")
+    raw_id_fields = ("user",)
 
 
 @admin.register(Unlock)
@@ -121,7 +159,6 @@ class UnlockAdmin(admin.ModelAdmin):
     raw_id_fields = ("user",)
 
 
-admin.site.register(Enrollment)
 admin.site.register(Progress)
 admin.site.register(QuizAttempt)
 
@@ -141,7 +178,11 @@ class SubmissionAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("user", "course", "amount", "status", "created", "paid_at")
+    list_display = ("user", "achat", "amount", "status", "created", "paid_at")
     list_filter = ("status",)
     search_fields = ("user__username", "reference", "provider_id")
     readonly_fields = ("reference", "provider_id", "provider_url", "created", "paid_at")
+
+    @admin.display(description="Achat")
+    def achat(self, order):
+        return order.label

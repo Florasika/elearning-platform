@@ -4,6 +4,9 @@ from django.utils.cache import patch_cache_control
 # Tout vient du site lui-même, sauf les vidéos YouTube (domaine sans cookies publicitaires).
 CSP = "; ".join([
     "default-src 'self'",
+    # Pyodide (Python dans le navigateur) compile du WebAssembly ; rien d'autre n'est autorisé en plus.
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "worker-src 'self'",
     "img-src 'self' data:",
     "frame-src https://www.youtube-nocookie.com",
     "object-src 'none'",

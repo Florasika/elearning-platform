@@ -19,6 +19,7 @@ urlpatterns = [
     path("sujets/<slug:slug>/cours/<int:number>/quiz/", views.quiz, name="quiz"),
     path("projets/<int:pk>/", views.project_detail, name="project"),
     path("paiement/cours/<slug:slug>/<int:number>/", views.checkout, name="checkout"),
+    path("paiement/pack/<slug:slug>/", views.checkout_pack, name="checkout_pack"),
     path("paiement/retour/", views.payment_return, name="payment_return"),
     path("paiement/webhook/", views.payment_webhook, name="payment_webhook"),
     path("paiement/<str:reference>/", views.payment_page, name="payment_page"),

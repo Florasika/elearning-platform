@@ -35,7 +35,8 @@ def build():
     avg = attempts.aggregate(a=Sum("score"), b=Sum("total"))
     success = round(100 * avg["a"] / avg["b"]) if avg["b"] else None
     open_cohorts = Cohort.objects.filter(status=Cohort.OPEN)
-    seats_left = sum(c.seats_left for c in open_cohorts)
+    registered = sum(c.seats_taken for c in open_cohorts)
+    places = sum(c.capacity for c in open_cohorts)
 
     # Leçons terminées par sujet (les 6 plus suivis)
     by_subject = list(Subject.objects.annotate(n=Count("courses__lessons__progress"))
@@ -50,11 +51,11 @@ def build():
         "cards": [
             {"label": "Élèves inscrits", "value": students.count(), "note": f"+{students.filter(date_joined__gte=week).count()} cette semaine"},
             {"label": "Actifs sur 7 jours", "value": students.filter(last_login__gte=week).count(), "note": "connectés récemment"},
-            {"label": "Places prises", "value": Enrollment.objects.count(), "note": f"{full} cohorte(s) complète(s)"},
+            {"label": "Inscrits en cohorte", "value": Enrollment.objects.count(), "note": f"{full} cohorte(s) complète(s)"},
             {"label": "Rendus à corriger", "value": pending, "note": "projets en attente", "alert": pending > 0},
             {"label": "Ventes", "value": f"{revenue:.2f} €", "note": f"{paid.count()} paiement(s) confirmé(s)"},
             {"label": "Réussite aux quiz", "value": f"{success} %" if success is not None else "—", "note": "moyenne de tous les quiz"},
-            {"label": "Cohortes ouvertes", "value": open_cohorts.count(), "note": f"{seats_left} place(s) libre(s)"},
+            {"label": "Cohortes ouvertes", "value": open_cohorts.count(), "note": f"{registered} inscrit(s) sur {places} places"},
             {"label": "Quiz passés", "value": QuizAttempt.objects.count(), "note": f"{Progress.objects.count()} leçons terminées"},
         ],
         "content": [

@@ -4,8 +4,10 @@ import subprocess
 import sys
 import tempfile
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
+from django.urls import reverse
 
 from . import grading
 from .models import Course, Lesson, Project, Question, Subject
@@ -99,3 +101,86 @@ class LegacyDatabaseTests(TestCase):
         self.assertEqual(Course.objects.get(subject=python, number=1).title, "Python, premiers pas")
         self.assertEqual(python.courses.count(), 10)
         self.assertEqual(shift_legacy(python), 0)
+
+
+class BrowserNotebookTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pilot", verbosity=0)
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user("ama", password="Zx-9fT!kq2mW-ok")
+        self.client.force_login(self.user)
+
+    def test_new_projects_open_the_notebook_with_their_starter_code(self):
+        csv_project = Project.objects.get(course__subject__slug="python", course__number=2, order=2)
+        self.assertTrue(csv_project.in_browser)
+        self.assertIn("texte = ", csv_project.starter)
+        html = self.client.get(csv_project.get_absolute_url() if csv_project.order == 1 else
+                               Project.objects.get(course=csv_project.course, order=1).get_absolute_url()).content.decode()
+        self.assertIn('id="notebook"', html)
+        self.assertIn("js/notebook.js", html)
+        self.assertIn('id="nb-file"', html)  # le dépôt d'un fichier reste possible
+        self.assertNotRegex(html, r"<script(?![^>]*\bsrc=)")
+
+    def test_old_data_projects_still_use_file_upload(self):
+        old = Project.objects.filter(course__subject__slug="python", course__number=6).first()
+        self.assertFalse(old.in_browser)
+
+    def test_csp_allows_only_wasm_on_top_of_self(self):
+        csp = self.client.get(reverse("home"))["Content-Security-Policy"]
+        self.assertIn("script-src 'self' 'wasm-unsafe-eval'", csp)
+        self.assertNotIn("unsafe-inline", csp)
+        self.assertNotIn("https:", csp.replace("https://www.youtube-nocookie.com", ""))
+
+    def test_a_notebook_built_in_the_page_is_graded_like_an_uploaded_one(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        project = Project.objects.get(course__subject__slug="python", course__number=1, order=1)
+        code = COURSE_1["projects"][0]["solution"]
+        run = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
+        nb = json.dumps({"nbformat": 4, "nbformat_minor": 5, "metadata": {}, "cells": [
+            {"cell_type": "code", "metadata": {}, "execution_count": 1, "source": code.splitlines(True),
+             "outputs": [{"output_type": "stream", "name": "stdout", "text": run.stdout.splitlines(True)}]}]})
+        r = self.client.post(project.get_absolute_url(), {"notebook": SimpleUploadedFile("rendu.ipynb", nb.encode())})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(project.submissions.get().status, "passed")
+
+
+class CourseManagementTests(TestCase):
+    """Seul l'admin ajoute ou modifie les cours : un élève n'a aucun moyen d'y toucher."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pilot", verbosity=0)
+
+    def test_student_cannot_reach_the_admin_or_edit_courses(self):
+        from django.conf import settings
+        student = get_user_model().objects.create_user("ama", password="Zx-9fT!kq2mW-ok")
+        self.client.force_login(student)
+        course = Course.objects.get(subject__slug="python", number=1)
+        for path in (f"/{settings.ADMIN_URL}", f"/{settings.ADMIN_URL}learning/course/", f"/{settings.ADMIN_URL}learning/course/{course.pk}/change/"):
+            r = self.client.get(path)
+            self.assertIn(r.status_code, (302, 403, 404), path)
+            self.assertNotIn(b"Modifier cours", r.content)
+        before = course.title
+        self.client.post(f"/{settings.ADMIN_URL}learning/course/{course.pk}/change/", {"title": "Piraté"})
+        course.refresh_from_db()
+        self.assertEqual(course.title, before)
+
+
+class CohortAdminTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pilot", verbosity=0)
+
+    def test_admin_sees_how_many_are_registered(self):
+        from django.contrib import admin as dj_admin
+        from . import admin_dashboard
+        from .models import Cohort
+        cohort = Cohort.objects.get(subject__slug="python")
+        model_admin = dj_admin.site._registry[Cohort]
+        self.assertEqual(model_admin.remplissage(cohort), "0 sur 15")
+        cohort.enroll(get_user_model().objects.create_user("ama", password="Zx-9fT!kq2mW-ok"))
+        self.assertEqual(model_admin.remplissage(cohort), "1 sur 15")
+        card = next(c for c in admin_dashboard.build()["cards"] if c["label"] == "Cohortes ouvertes")
+        self.assertEqual(card["note"], "1 inscrit(s) sur 15 places")

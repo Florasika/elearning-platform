@@ -4,13 +4,13 @@
 <div class="wrap narrow">
   <p class="crumb"><a href="{{ course.subject.get_absolute_url }}">{{ course.subject.name }}</a> / Cours {{ course.number }}</p>
   <section class="panel pay">
-    <h1 class="plain">Ce cours est payant</h1>
-    <p class="lead">Cours {{ course.number }} : {{ course.title }} ({{ course.subject.name }})</p>
+    <h1 class="plain">Ce cours fait partie du pack {{ subject.name }}</h1>
+    <p class="lead">Cours {{ course.number }} : {{ course.title }}</p>
     {% if can_pay %}
-      <p class="price">{{ price }} <small>FCFA</small></p>
-      <p class="muted">Paiement par Mobile Money (T-Money, Moov Money). Le cours s'ouvre dès que le paiement est confirmé.</p>
-      <form method="post" action="{% url 'checkout' course.subject.slug course.number %}">{% csrf_token %}
-        <button class="cta">Payer et débloquer</button>
+      <p class="price">{{ price|floatformat:"-2" }} <small>€</small></p>
+      <p class="muted">Un seul paiement ouvre les {{ n_paid }} cours payants de {{ subject.name }}, y compris ceux qui seront ajoutés plus tard. Paiement sécurisé avec PayPal ou par carte bancaire (Visa, Mastercard). L'accès reste à toi.</p>
+      <form method="post" action="{% url 'checkout_pack' subject.slug %}">{% csrf_token %}
+        <button class="cta">Payer et tout débloquer</button>
       </form>
     {% else %}
       <p>{{ contact }}</p>

@@ -150,10 +150,10 @@ Riz        184500</code></pre>
           <li>Les échanges se font sur Discord</li>
         </ul>
         {% if cohort %}
-          <div class="meter" role="img" aria-label="{{ cohort.seats_left }} place{{ cohort.seats_left|pluralize }} libre{{ cohort.seats_left|pluralize }} sur {{ cohort.capacity }}">
+          <div class="meter" role="img" aria-label="{{ cohort.seats_taken }} inscrit{{ cohort.seats_taken|pluralize }} sur {{ cohort.capacity }}">
             <div class="pips" aria-hidden="true">{% for taken in pips %}<span class="pip{% if taken %} taken{% endif %}"></span>{% endfor %}</div>
             <p><strong>{{ cohort.name }}</strong>
-              {% if cohort.is_full %}: complet{% else %}: {{ cohort.seats_left }} place{{ cohort.seats_left|pluralize }} sur {{ cohort.capacity }}{% endif %}
+              {% if cohort.is_full %}: complet ({{ cohort.seats_taken }} sur {{ cohort.capacity }}){% else %}: {{ cohort.seats_taken }} sur {{ cohort.capacity }} inscrit{{ cohort.seats_taken|pluralize }}{% endif %}
               {% if cohort.start_date %}, début le {{ cohort.start_date|date:"j F" }}{% endif %}</p>
           </div>
           <p class="way-foot"><a class="cta" href="{% url 'subject' cohort.subject.slug %}">Voir la cohorte</a></p>

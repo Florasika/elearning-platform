@@ -15,6 +15,9 @@ class Subject(models.Model):
     description = models.TextField("description", blank=True)
     order = models.PositiveSmallIntegerField("ordre", default=0)
     published = models.BooleanField("publié", default=False)
+    pack_price = models.DecimalField(
+        "prix du pack (EUR)", max_digits=6, decimal_places=2, null=True, blank=True,
+        help_text="Un seul paiement qui débloque tous les cours payants du sujet. Vide = prix par défaut (50 €).")
 
     class Meta:
         verbose_name = "sujet"
@@ -26,6 +29,16 @@ class Subject(models.Model):
 
     def get_absolute_url(self):
         return reverse("subject", args=[self.slug])
+
+    @property
+    def pack_price_eur(self):
+        """Prix du pack : celui de l'admin, sinon le prix par défaut (réglage SUBJECT_PACK_PRICE_DEFAULT_EUR)."""
+        if self.pack_price is not None:
+            return self.pack_price
+        return Decimal(getattr(settings, "SUBJECT_PACK_PRICE_DEFAULT_EUR", "50.00"))
+
+    def user_has_pack(self, user):
+        return bool(user.is_authenticated and SubjectPass.objects.filter(user=user, subject=self).exists())
 
 
 class Course(models.Model):
@@ -56,14 +69,15 @@ class Course(models.Model):
 
     @property
     def is_free(self):
-        return self.number <= settings.FREE_COURSES_PER_SUBJECT
+        return self.number <= getattr(settings, "FREE_COURSES_PER_SUBJECT", 2)
 
     @property
     def price_eur(self):
         """Prix du cours en euros : celui de l'admin, sinon le prix prévu pour son numéro."""
         if self.price is not None:
             return self.price
-        return Decimal(settings.COURSE_PRICES_EUR.get(self.number, settings.COURSE_PRICE_DEFAULT_EUR))
+        prices = getattr(settings, "COURSE_PRICES_EUR", {})
+        return Decimal(prices.get(self.number, getattr(settings, "COURSE_PRICE_DEFAULT_EUR", "15.00")))
 
     def get_absolute_url(self):
         return reverse("course", args=[self.subject.slug, self.number])
@@ -75,7 +89,8 @@ class Course(models.Model):
             return False
         if user.is_staff:
             return True
-        return Unlock.objects.filter(user=user, course=self).exists()
+        return (SubjectPass.objects.filter(user=user, subject_id=self.subject_id).exists()
+                or Unlock.objects.filter(user=user, course=self).exists())
 
 
 class Lesson(models.Model):
@@ -137,6 +152,13 @@ class Project(models.Model):
     brief = models.TextField("énoncé (Markdown)", blank=True)
     dataset_url = models.CharField("jeu de données (lien ou chemin /static/…)", max_length=300, blank=True)
     solution_url = models.URLField("corrigé", blank=True)
+    in_browser = models.BooleanField(
+        "notebook dans la page", default=False,
+        help_text="Coché : l'élève code directement dans la page (Python, sans installation). "
+                  "À réserver aux projets qui n'ont besoin que de Python seul, sans fichier de données.")
+    starter = models.TextField(
+        "code de départ", blank=True,
+        help_text="Code déjà présent dans la première cellule du notebook (par exemple les données du projet).")
     checks = models.JSONField(
         "règles de correction automatique", default=list, blank=True,
         help_text='Liste de règles, voir learning/grading.py. Vide = correction par le formateur.')
@@ -287,6 +309,23 @@ class Unlock(models.Model):
         return f"{self.user} a débloqué {self.course}"
 
 
+class SubjectPass(models.Model):
+    """Le pack d'un sujet : un seul paiement qui débloque tous ses cours payants (présents et à venir)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subject_passes")
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="passes")
+    payment_note = models.CharField("référence du paiement", max_length=200, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "pack débloqué"
+        verbose_name_plural = "packs débloqués"
+        unique_together = [("user", "subject")]
+
+    def __str__(self):
+        return f"{self.user} a le pack {self.subject}"
+
+
 class Progress(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="progress")
     lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="progress")
@@ -319,7 +358,9 @@ class Order(models.Model):
     STATUSES = [(PENDING, "En attente"), (PAID, "Payé"), (FAILED, "Échoué")]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders")
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="orders")
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="orders", null=True, blank=True)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="pack_orders", null=True, blank=True,
+                                help_text="Renseigné quand la commande est un pack (alors il n'y a pas de cours).")
     amount = models.DecimalField("montant (EUR)", max_digits=8, decimal_places=2)
     status = models.CharField("statut", max_length=10, choices=STATUSES, default=PENDING)
     reference = models.CharField(max_length=32, unique=True, editable=False)
@@ -340,7 +381,24 @@ class Order(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.user} – {self.course} – {self.amount} FCFA ({self.get_status_display()})"
+        return f"{self.user} – {self.label} – {self.amount} € ({self.get_status_display()})"
+
+    @property
+    def is_pack(self):
+        return self.course_id is None
+
+    @property
+    def target_subject(self):
+        return self.subject if self.is_pack else self.course.subject
+
+    @property
+    def label(self):
+        if self.is_pack:
+            return f"Pack {self.subject.name}"
+        return f"{self.course.subject.name}, cours {self.course.number}"
+
+    def get_target_url(self):
+        return self.subject.get_absolute_url() if self.is_pack else self.course.get_absolute_url()
 
 
 class Profile(models.Model):

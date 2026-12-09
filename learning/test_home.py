@@ -55,7 +55,11 @@ class HomePageTests(TestCase):
     def test_cohort_seats_are_real(self):
         Cohort.objects.filter(subject__slug="python").update(capacity=4)
         html = self.client.get(reverse("home")).content.decode()
-        self.assertIn("4 places sur 4", html)
+        self.assertIn("0 sur 4 inscrits", html)
+        cohort = Cohort.objects.get(subject__slug="python")
+        cohort.enroll(User.objects.create_user("ama", password="Zx-9fT!kq2mW-ok"))
+        self.assertIn("1 sur 4 inscrit", self.client.get(reverse("home")).content.decode())
+        self.assertIn("1 sur 4 inscrit", self.client.get(reverse("subject", args=["python"])).content.decode())
 
     def test_page_has_no_inline_style_that_the_csp_would_block(self):
         html = self.client.get(reverse("home")).content.decode()
